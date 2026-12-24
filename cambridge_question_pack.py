@@ -1879,7 +1879,21 @@ def _smartexamresources(subject, paper, session, year, kind):
             % (subject, SESSIONS[session][0], year % 100, kind, paper))
 
 
+def _dynamicpapers(subject, paper, session, year, kind):
+    return ("https://dynamicpapers.com/wp-content/uploads/2015/09/"
+            "%s_%s%02d_%s_%s.pdf?dl=1"
+            % (subject, SESSIONS[session][0], year % 100, kind, paper))
+
+
+def _sparkl(subject, paper, session, year, kind):
+    return ("https://asset.sparkl.me/pb/cms_content/past_papers/"
+            "%s_%s%02d_%s_%s.pdf"
+            % (subject, SESSIONS[session][0], year % 100, kind, paper))
+
+
 PAPACAMBRIDGE = Source("papacambridge", _papacambridge)
+DYNAMICPAPERS = Source("dynamicpapers", _dynamicpapers)
+SPARKL = Source("sparkl", _sparkl)
 PASTPAPERS_CO = Source("pastpapers.co", _pastpapers_co)
 CAIEFINDER = Source("caiefinder", _caiefinder)
 SMARTEXAMRESOURCES = Source("smartexamresources", _smartexamresources)
@@ -1888,11 +1902,11 @@ SMARTEXAMRESOURCES = Source("smartexamresources", _smartexamresources)
 # first.  papacambridge stamps a watermark across some of its copies, so it
 # only answers when the clean ones do not have the paper.  Every file is
 # checked the same way whichever site it came from.
-SOURCES = [PASTPAPERS_CO, CAIEFINDER, PAPACAMBRIDGE, SMARTEXAMRESOURCES]
+SOURCES = [PASTPAPERS_CO, CAIEFINDER, SPARKL, PAPACAMBRIDGE, DYNAMICPAPERS, SMARTEXAMRESOURCES]
 
 # For "what exists", the widest archive answers first so that one question per
 # year and session settles most of it.
-DISCOVERY_ORDER = [PAPACAMBRIDGE, CAIEFINDER, PASTPAPERS_CO, SMARTEXAMRESOURCES]
+DISCOVERY_ORDER = [PAPACAMBRIDGE, CAIEFINDER, PASTPAPERS_CO, SPARKL, DYNAMICPAPERS, SMARTEXAMRESOURCES]
 
 SESSION_WORDS = {"M/J": "May/June", "O/N": "October/November",
                  "F/M": "February/March"}
@@ -2042,7 +2056,7 @@ def check_pdf(path, subject, paper, session, year, kind):
 # then redact the footer text that is left over.  Everything else is kept, and
 # a page that loses its real content is put back as it came.
 FAINT_ALPHA = 0.1                 # ExtGState /ca below this is a ghost overlay
-WATERMARK_WORDS = ("papacambridge", "downloaded from",
+WATERMARK_WORDS = ("papacambridge", "dynamicpapers", "downloaded from",
                    "re-uploading", "re-hosting", "mirroring this file",
                    "unauthorised and traceable", "licensed for hosting",
                    "trace id: pc-")
