@@ -47,7 +47,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers(); self.wfile.write(body)
             except Exception as e:
-                traceback.print_exc(); self.send_json({"error": f"{e.__class__.__name__}: {e}"}, 400)
+                traceback.print_exc(); self.send_json({"error": e.report() if hasattr(e, "report") else f"{e.__class__.__name__}: {e}"}, 400)
             return
         if self.path.startswith("/api/availability") or self.path.startswith("/api/papers"):
             from urllib.parse import urlparse, parse_qs
@@ -71,7 +71,7 @@ class Handler(SimpleHTTPRequestHandler):
                         data[str(y)] = [s for s in ("F/M", "M/J", "O/N") if have.get(s)]
                     self.send_json({"subject": subject, "years": years, "sessionsByYear": data})
             except Exception as e:
-                traceback.print_exc(); self.send_json({"error": f"{e.__class__.__name__}: {e}"}, 400)
+                traceback.print_exc(); self.send_json({"error": e.report() if hasattr(e, "report") else f"{e.__class__.__name__}: {e}"}, 400)
             return
         if self.path.startswith("/api/paper"):
             from urllib.parse import urlparse, parse_qs
@@ -99,7 +99,7 @@ class Handler(SimpleHTTPRequestHandler):
                     "hasParts": bool(parts),
                 })
             except Exception as e:
-                traceback.print_exc(); self.send_json({"error": f"{e.__class__.__name__}: {e}"}, 400)
+                traceback.print_exc(); self.send_json({"error": e.report() if hasattr(e, "report") else f"{e.__class__.__name__}: {e}"}, 400)
             return
         if self.path in ("/", ""):
             self.path = "/index.html"
