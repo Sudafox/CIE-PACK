@@ -2390,15 +2390,16 @@ def fetch_file(kind, subject, paper, session, year, cache, availability,
 # --------------------------------------------------------------------------
 def junk_rects(page):
     """Rects of the 5pt barcode/OCR leftovers that are printed invisibly."""
-    out = []
-    for block in page.get_text("dict")["blocks"]:
-        if block.get("type") != 0:
-            continue
-        for line in block["lines"]:
-            for span in line["spans"]:
-                if span["size"] < 6.0:
-                    out.append(pymupdf.Rect(span["bbox"]))
-    return out
+    spans = [span for block in page.get_text("dict")["blocks"]
+             if block.get("type") == 0
+             for line in block["lines"] for span in line["spans"]]
+    sizes = sorted(span["size"] for span in spans if span["size"] > 3)
+    typical = sizes[len(sizes) // 4] if sizes else 11.0
+    # Old papers may store the whole body at half scale; then 5pt is body
+    # text, not invisible junk.
+    limit = 6.0 if typical >= 9.5 else typical * 0.8
+    return [pymupdf.Rect(span["bbox"]) for span in spans
+            if span["size"] < limit]
 
 
 def content_words(page):
@@ -2473,7 +2474,11 @@ def digit_candidates(doc):
                    for o in words):
                 continue
             size = sizes.get((round(w[0], 1), round(w[1], 1)))
-            if size is not None and size < 9.5:
+            # Some old papers store body text at half scale (5.4pt spans on
+            # an A4 page), so judge against this page's own body size.
+            body = sorted(v for v in sizes.values() if v > 3)
+            typical = body[len(body) // 4] if body else 11.0
+            if size is not None and size < min(9.5, typical * 0.85):
                 continue
             found.append((w[1], w[0], int(text)))
         found.sort()
