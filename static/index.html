@@ -206,22 +206,29 @@ header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);backgroun
 .qmodes button{flex:1 1 150px;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 13px;font-weight:700;font-size:14.5px;min-height:54px;color:var(--muted);line-height:1.45}
 .qmodes button small{display:block;font-weight:500;font-size:12px;opacity:.85}
 .qmodes button.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
-.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px;padding:10px 5px 2px}
-.qbtn{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:13px 6px 10px;font-weight:700;font-size:16px;min-height:60px;transition:.15s;position:relative}
-.qbtn small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:2px}
-.qbtn:hover{border-color:var(--teal);transform:translateY(-2px)}
-.qbtn.sel{background:var(--teal);border-color:var(--teal);color:#fff}
-.qbtn.sel small{color:rgba(255,255,255,.85)}
-.qbtn.partial{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
-.qbtn.range-start{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
-.qbtn .ord{position:absolute;top:-9px;inset-inline-end:-7px;background:var(--crimson);color:#fff;min-width:24px;height:24px;border-radius:999px;display:grid;place-items:center;font-size:12.5px;border:2px solid var(--surface);padding:0 5px}
-.qcard{position:relative}
-.qcard .qbtn{width:100%;height:100%;padding-top:22px}
-.qeye{position:absolute;top:6px;inset-inline-start:6px;z-index:2;width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;transition:.15s;padding:0}
-.qeye svg{width:17px;height:17px}
-.qeye:hover{border-color:var(--teal);color:var(--teal);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
-.qcard.marked .qeye{border-color:var(--gold);background:var(--gold-soft);color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
-.qcard.marked .qeye:hover{border-color:var(--crimson);color:var(--crimson)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;padding:12px 6px 4px}
+.qcard{position:relative;display:flex;flex-direction:column;gap:9px;border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:13px 10px 10px;transition:border-color .15s,background .15s,color .15s,transform .15s,box-shadow .15s}
+.qcard:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.qcard.is-disabled:hover{border-color:var(--line);transform:none;box-shadow:none}
+.qbtn{border:0;background:transparent;color:inherit;width:100%;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px 2px 0;min-height:54px;text-align:center}
+.qbtn .qnum{direction:ltr;unicode-bidi:isolate;font-size:27px;font-weight:800;line-height:1.1;letter-spacing:.01em}
+.qbtn small{display:block;font-weight:600;color:var(--muted);font-size:11.5px;line-height:1.55}
+.qcard.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.qcard.sel .qbtn small{color:rgba(255,255,255,.88)}
+.qcard.partial{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.qcard.partial .qbtn small{color:inherit;opacity:.85}
+.qcard.range-start{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+.qcard.range-start .qbtn small{color:inherit;opacity:.85}
+.qcard .ord{position:absolute;top:-10px;inset-inline-end:-6px;z-index:3;background:var(--crimson);color:#fff;min-width:25px;height:25px;border-radius:999px;display:grid;place-items:center;font-size:12.5px;font-weight:800;border:2px solid var(--surface);padding:0 6px}
+.qeye{width:100%;min-height:38px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface2);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:13px;line-height:1;padding:8px 10px;transition:border-color .15s,background .15s,color .15s}
+.qeye svg{width:16px;height:16px;flex:0 0 auto}
+.qeye:hover{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.qcard.sel .qeye{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);color:#fff}
+.qcard.sel .qeye:hover{background:rgba(255,255,255,.3);border-color:#fff;color:#fff}
+.qcard.partial .qeye{background:var(--surface);border-color:var(--teal);color:var(--teal)}
+.qcard.partial .qeye:hover{background:var(--teal);color:#fff}
+.qcard.range-start .qeye{background:var(--surface);border-color:var(--gold);color:var(--gold)}
+.qcard.range-start .qeye:hover{background:var(--gold-soft);color:var(--gold)}
 .part-picker .pp-eye{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--teal);background:var(--surface);color:var(--teal);border-radius:11px;padding:8px 14px;font-weight:700;font-size:13.5px;min-height:40px}
 .part-picker .pp-eye svg{width:16px;height:16px}
 .part-picker .pp-eye:hover{background:var(--teal);color:#fff}
@@ -249,8 +256,7 @@ header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);backgroun
 .error-detail{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;text-align:start}
 .error-detail>b{font-size:12.5px;color:var(--crimson);margin-bottom:4px}
 .error-detail .detail-text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.65;color:var(--ink);white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext}
-.qbtn:disabled{opacity:.42;cursor:not-allowed;transform:none}
-.qbtn:disabled:hover{border-color:var(--line);transform:none}
+.qbtn:disabled{opacity:.42;cursor:not-allowed}
 
 /* full loading screen while the Python server checks the sites */
 .loading-screen{text-align:center;padding:34px 16px 8px}
@@ -477,7 +483,10 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px
   .toast{top:196px}
   .hero{padding-top:20px}
   .stat{min-width:88px;padding:10px 12px}
-  .qgrid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+  .qgrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;padding-inline:4px}
+  .qcard{padding:11px 8px 8px}
+  .qbtn{min-height:48px}
+  .qbtn .qnum{font-size:24px}
   .pv-viewport{max-height:56vh;min-height:200px}
   .pv-bar .btn{flex:1 1 auto;justify-content:center}
   .pv-head .m-icon{display:none}
@@ -2085,17 +2094,22 @@ function stepQuestions(host){
        disabled here, with the reason on the button itself. */
     var disabled=(state.qMode==="part"&&!qParts.length)||
                  (state.qMode==="sub"&&!questionHasSubs(data,q));
-    var subLbl=qParts.length?t("partsWord")+" "+qParts.join(" · "):t("wholeOnly");
+    /* "No parts" is said once for the whole paper (banner above the
+       grid), not repeated on every card; it only appears on a card
+       when other questions in this paper do have parts. */
+    var subHtml=qParts.length
+      ? '<small>'+esc(t("partsWord"))+' <span class="ltr">'+esc(qParts.join(" · "))+'</span></small>'
+      : (data.hasParts?'<small>'+esc(t("wholeOnly"))+'</small>':"");
     var marked=wholeIdx>=0||partial;
-    qs+='<div class="qcard'+(marked?" marked":"")+'">'+
+    qs+='<div class="qcard'+(cls?" "+cls:"")+(marked?" marked":"")+(disabled?" is-disabled":"")+'">'+
+      '<button type="button" class="qbtn" data-q="'+q+'" '+(disabled?"disabled":"")+
+      ' aria-pressed="'+marked+'" aria-label="Q'+q+'"'+
+      (disabled?' title="'+esc(state.qMode==="sub"?t("noSubsQ"):t("noPartsQ"))+'"':"")+'>'+
+      (wholeIdx>=0?'<span class="ord" aria-hidden="true">'+(wholeIdx+1)+'</span>':"")+
+      '<span class="qnum" dir="ltr">Q'+q+'</span>'+subHtml+'</button>'+
       '<button type="button" class="qeye" data-preview="'+q+'"'+
         ' aria-label="'+esc(t("previewOf"))+" Q"+q+'" title="'+esc(t("preview"))+" Q"+q+'">'+
-        icon("eye","currentColor",17)+'</button>'+
-      '<button type="button" class="qbtn '+cls+'" data-q="'+q+'" '+(disabled?"disabled":"")+
-      ' aria-pressed="'+marked+'"'+
-      (disabled?' title="'+esc(state.qMode==="sub"?t("noSubsQ"):t("noPartsQ"))+'"':"")+'>'+
-      (wholeIdx>=0?'<span class="ord">'+(wholeIdx+1)+'</span>':"")+
-      "Q"+q+'<small>'+esc(subLbl)+'</small></button></div>';
+        icon("eye","currentColor",16)+esc(t("preview"))+'</button></div>';
   });
 
   var picker="";
@@ -2161,8 +2175,7 @@ function stepQuestions(host){
     '<div class="qgrid">'+qs+'</div>'+
     '<div class="legend"><span><i></i>'+esc(t("legendFree"))+'</span>'+
     '<span><i class="s"></i>'+esc(t("legendSel"))+'</span>'+
-    '<span><i class="p"></i>'+esc(t("legendPartial"))+'</span>'+
-    '<span>'+icon("eye","var(--teal)",15)+" "+esc(t("previewHint"))+'</span></div>'+
+    '<span><i class="p"></i>'+esc(t("legendPartial"))+'</span></div>'+
     picker+quick+
     navHtml(4,t("finishReview"),"review",state.tray.length===0,state.tray.length===0?t("needOne"):"")+
   '</section>';
