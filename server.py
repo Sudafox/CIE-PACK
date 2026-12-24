@@ -35,9 +35,11 @@ class Handler(SimpleHTTPRequestHandler):
                     self.send_json({"subject": subject, "year": year, "session": session, "papers": papers})
                 else:
                     years = avail.years(subject)
+                    entry = avail.entry(subject)
                     data = {}
                     for y in years:
-                        data[str(y)] = avail.sessions(subject, y)
+                        have = entry.get("years", {}).get(str(y), {})
+                        data[str(y)] = [s for s in ("F/M", "M/J", "O/N") if have.get(s)]
                     self.send_json({"subject": subject, "years": years, "sessionsByYear": data})
             except Exception as e:
                 self.send_json({"error": str(e)}, 400)
