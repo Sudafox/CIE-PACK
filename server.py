@@ -20,6 +20,35 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers(); self.wfile.write(body)
     def do_GET(self):
+        if self.path.startswith("/api/preview"):
+            from urllib.parse import urlparse, parse_qs
+            q = parse_qs(urlparse(self.path).query)
+            try:
+                subject = q["subject"][0]; paper = q["paper"][0]
+                session = q["session"][0]; year = int(q["year"][0]); qnum = int(q["question"][0])
+                sys.path.insert(0, str(ROOT))
+                import cambridge_question_pack as cqp
+                cache = cqp.default_cache_dir(); avail = cqp.Availability(cache)
+                info = cqp.read_paper(subject, paper, session, year, cache, avail, progress=False)
+                starts = info["starts"]
+                idx = next(i for i, s in enumerate(starts) if s["q"] == qnum)
+                start = starts[idx]
+                doc = info["doc"]; page = doc[start["page"]]
+                y0 = max(0, start["y"] - 8)
+                if idx + 1 < len(starts) and starts[idx+1]["page"] == start["page"]:
+                    y1 = starts[idx+1]["y"] - 4
+                else:
+                    y1 = page.rect.height - 36
+                clip = cqp.pymupdf.Rect(0, y0, page.rect.width, y1)
+                pix = page.get_pixmap(clip=clip, dpi=170)
+                body = pix.tobytes("png")
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers(); self.wfile.write(body)
+            except Exception as e:
+                self.send_json({"error": str(e)}, 400)
+            return
         if self.path.startswith("/api/availability") or self.path.startswith("/api/papers"):
             from urllib.parse import urlparse, parse_qs
             q = parse_qs(urlparse(self.path).query)
