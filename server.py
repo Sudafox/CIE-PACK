@@ -105,6 +105,18 @@ class Handler(SimpleHTTPRequestHandler):
             self.path = "/index.html"
         return super().do_GET()
     def do_POST(self):
+        if self.path == "/api/update":
+            try:
+                out = subprocess.run(["git", "-C", str(ROOT), "pull", "--ff-only"],
+                                     capture_output=True, text=True, timeout=120)
+                self.send_json({"ok": out.returncode == 0,
+                                "output": (out.stdout + out.stderr).strip()})
+                if out.returncode == 0:
+                    threading.Timer(0.5, lambda: os.execv(sys.executable,
+                        [sys.executable, str(ROOT / "server.py")])).start()
+            except Exception as e:
+                self.send_json({"ok": False, "error": str(e)}, 400)
+            return
         if self.path != "/api/build":
             self.send_error(404); return
         length = int(self.headers.get("Content-Length", 0))
