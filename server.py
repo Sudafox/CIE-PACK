@@ -112,8 +112,18 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json({"ok": out.returncode == 0,
                                 "output": (out.stdout + out.stderr).strip()})
                 if out.returncode == 0:
-                    threading.Timer(0.5, lambda: os.execv(sys.executable,
-                        [sys.executable, str(ROOT / "server.py")])).start()
+                    def restart():
+                        # Start the new server after this one exits so the
+                        # port is free (execv keeps the listening socket on
+                        # Windows and the new process cannot bind).
+                        subprocess.Popen(
+                            [sys.executable, "-c",
+                             "import time,subprocess,sys;time.sleep(1.5);"
+                             "subprocess.Popen([sys.executable, sys.argv[1]])",
+                             str(ROOT / "server.py")],
+                            cwd=str(ROOT))
+                        os._exit(0)
+                    threading.Timer(0.5, restart).start()
             except Exception as e:
                 self.send_json({"ok": False, "error": str(e)}, 400)
             return
