@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2239"/><stop offset=".55" stop-color="#0e3a53"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
+<linearGradient id="a" x1="0" x2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#fb7185"/></linearGradient></defs>
+<rect width="1280" height="420" rx="28" fill="url(#g)"/>
+<circle cx="1080" cy="70" r="150" fill="#ffffff" opacity=".06"/><circle cx="180" cy="380" r="180" fill="#ffffff" opacity=".05"/>
+<g font-family="Dubai, Arial, sans-serif" fill="#fff">
+<text x="70" y="120" font-size="72" font-weight="700">CIE PACK</text>
+<text x="72" y="175" font-size="30" opacity=".92">Cambridge IGCSE Combined Exam Builder</text>
+<text x="72" y="225" font-size="28" opacity=".88">بناء امتحان مجمع من أسئلة كامبردج للأساتذة</text>
+<rect x="70" y="260" width="560" height="54" rx="14" fill="#071827" opacity=".75"/>
+<text x="92" y="295" font-size="24" font-family="Consolas, monospace" fill="#a7f3d0">irm sudafox.github.io/cie.ps1 | iex</text>
+</g>
+<g transform="translate(820 95)"><rect width="330" height="230" rx="22" fill="#ffffff" opacity=".96"/>
+<rect x="28" y="28" width="274" height="18" rx="9" fill="url(#a)"/>
+<g fill="#123"><rect x="28" y="70" width="120" height="52" rx="12" fill="#ccfbf1"/><rect x="182" y="70" width="120" height="52" rx="12" fill="#fef9c3"/><rect x="28" y="142" width="120" height="52" rx="12" fill="#ffe4e6"/><rect x="182" y="142" width="120" height="52" rx="12" fill="#dbeafe"/></g>
+<g font-family="Arial" font-size="20" fill="#123" text-anchor="middle"><text x="88" y="103">Subject</text><text x="242" y="103">Year</text><text x="88" y="175">Season</text><text x="242" y="175">Paper</text></g></g>
+</svg>
