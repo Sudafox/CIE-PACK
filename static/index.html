@@ -213,6 +213,10 @@ header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);backgroun
 .data-banner .acts{margin-inline-start:auto;flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap}
 .data-banner .acts button{border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:8px 15px;font-weight:700;font-size:13.5px;min-height:40px}
 .data-banner .acts button:hover{border-color:var(--teal);color:var(--teal)}
+.data-banner .banner-main{flex:1 1 auto;min-width:0}
+.error-detail{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;text-align:start}
+.error-detail>b{font-size:12.5px;color:var(--crimson);margin-bottom:4px}
+.error-detail .detail-text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.65;color:var(--ink);white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext}
 .qbtn:disabled{opacity:.42;cursor:not-allowed;transform:none}
 .qbtn:disabled:hover{border-color:var(--line);transform:none}
 
@@ -673,6 +677,7 @@ var STR={
   retryPaper:"إعادة قراءة الورقة",
   paperErrorT:"معرفناش نقرأ تفاصيل الورقة",
   paperErrorS:"برنامج البايثون رد بخطأ أثناء تحميل الورقة أو قراءة أسئلتها. جرّب تاني، أو ارجع واختار ورقة تانية.",
+  serverDetail:"تفاصيل الخطأ من البرنامج",
   useSample:"المتابعة بالبيانات النموذجية",
   noPartsPaper:"أسئلة الورقة دي ملهاش أجزاء، فخيار «جزء من سؤال» مخفي — الاختيار للسؤال الكامل أو النطاق بس.",
   wholeOnly:"بدون أجزاء",partsWord:"أجزاء",
@@ -825,6 +830,7 @@ var STR={
   retryPaper:"Re-read the paper",
   paperErrorT:"Could not read the paper details",
   paperErrorS:"The Python programme returned an error while downloading the paper or reading its questions. Try again, or go back and pick another paper.",
+  serverDetail:"Error detail from the programme",
   useSample:"Continue with sample data",
   noPartsPaper:"This paper's questions have no parts, so the “part of a question” option is hidden — whole questions and ranges only.",
   wholeOnly:"No parts",partsWord:"Parts",
@@ -1235,8 +1241,8 @@ function availabilityGate(host,title,sub,backStep){
     return true;
   }
   if(av.status==="error"){
-    host.innerHTML=errorPanelHtml(title,sub,t("availErrorT"),
-      (av.error||t("availErrorS"))+" "+t("availErrorS"),backStep,"retryAvailBtn","useSampleAvailBtn");
+    host.innerHTML=errorPanelHtml(title,sub,t("availErrorT"),t("availErrorS"),
+      backStep,"retryAvailBtn","useSampleAvailBtn",null,av.error);
     bindCrumbs(host); bindNav(host);
     document.getElementById("retryAvailBtn").addEventListener("click",retryAvailability);
     document.getElementById("useSampleAvailBtn").addEventListener("click",useSampleAvailability);
@@ -1315,8 +1321,8 @@ function stepPapers(host){
     return;
   }
   if(pl.status==="error"){
-    host.innerHTML=errorPanelHtml(t("s4t"),t("s4s"),t("papersErrorT"),
-      (pl.error||t("papersErrorS"))+" "+t("papersErrorS"),3,"retryPapersBtn","useSamplePapersBtn");
+    host.innerHTML=errorPanelHtml(t("s4t"),t("s4s"),t("papersErrorT"),t("papersErrorS"),
+      3,"retryPapersBtn","useSamplePapersBtn",null,pl.error);
     bindCrumbs(host); bindNav(host);
     document.getElementById("retryPapersBtn").addEventListener("click",retryPapersList);
     document.getElementById("useSamplePapersBtn").addEventListener("click",useSamplePapersList);
@@ -1392,8 +1398,7 @@ function apiGet(url,handlers){
         if(isLocalHost()) handlers.onError(handlers.malformedMsg); else handlers.onUnavailable();
         return;
       }
-      var msg=data&&(data.error||data.message||data.detail);
-      if(msg&&typeof msg!=="string") msg=JSON.stringify(msg);
+      var msg=serverErrorText(data);
       if(resp.status===404||resp.status===405||resp.status===501){
         /* No API at this address (hosted prototype / older server.py):
            labelled sample. A JSON error from the local server means
@@ -1436,10 +1441,64 @@ function dataBannerHtml(isReal,realT,realS,sampleT,sampleS,retryId,extraMsg,retr
     '</span></span>'+
     '<span class="acts"><button type="button" id="'+retryId+'">'+esc(retryLabel||t("retryCheck"))+'</button></span></div>';
 }
-function errorPanelHtml(title,sub,errorTitle,errorMsg,backStep,retryId,useSampleId,retryLabel){
+/* Actual error text from a server JSON reply: every error field it
+   sent (error / message / detail / errors), each kept once. */
+function serverErrorText(data){
+  if(!data||typeof data!=="object") return "";
+  var seen={},parts=[];
+  ["error","message","detail","errors"].forEach(function(k){
+    var v=data[k];
+    if(v===null||v===undefined||v==="") return;
+    if(typeof v!=="string") v=JSON.stringify(v);
+    v=v.trim();
+    var key=v.replace(/\s+/g," ").toLowerCase();
+    if(v&&!seen[key]){ seen[key]=1; parts.push(v); }
+  });
+  return parts.join("\n");
+}
+function normalizeErrorText(s){
+  return String(s||"").replace(/\s+/g," ").trim().toLowerCase().replace(/[.!؟。]+$/,"");
+}
+/* The generic sentence is shown once, as the main message. The detail
+   box only carries what the server actually said beyond it: a detail
+   that is (or merely repeats / embeds) a generic sentence — in either
+   language, e.g. captured before a language switch — is dropped. */
+function distinctErrorDetail(detail,generic){
+  var text=String(detail||"").trim();
+  if(!text) return "";
+  var generics=[generic,STR.ar.availErrorS,STR.en.availErrorS,
+                STR.ar.papersErrorS,STR.en.papersErrorS,
+                STR.ar.paperErrorS,STR.en.paperErrorS];
+  generics.forEach(function(gen){
+    gen=String(gen||"").trim();
+    if(!gen||!text) return;
+    if(normalizeErrorText(text)===normalizeErrorText(gen)){ text=""; return; }
+    var idx=text.indexOf(gen);
+    while(idx>=0){
+      text=(text.slice(0,idx)+" "+text.slice(idx+gen.length)).replace(/\s+/g," ").trim()
+             .replace(/^[-—:;،,\s]+/,"").trim();
+      if(normalizeErrorText(text)===normalizeErrorText(gen)){ text=""; return; }
+      idx=text.indexOf(gen);
+    }
+    if(text&&normalizeErrorText(gen).indexOf(normalizeErrorText(text))>=0) text="";
+  });
+  if(!text) return "";
+  var seen={},lines=[];
+  text.split(/\r?\n/).forEach(function(line){
+    line=line.trim();
+    var key=normalizeErrorText(line);
+    if(line&&!seen[key]){ seen[key]=1; lines.push(line); }
+  });
+  return lines.join("\n");
+}
+function errorPanelHtml(title,sub,errorTitle,errorMsg,backStep,retryId,useSampleId,retryLabel,detailMsg){
+  var detail=distinctErrorDetail(detailMsg,errorMsg);
   return '<section class="panel">'+crumbHtml()+headHtml(title,sub)+
     '<div class="data-banner error" role="alert"><span class="dic" aria-hidden="true">✕</span>'+
-    '<span><b>'+esc(errorTitle)+'</b><span class="msg">'+esc(errorMsg)+'</span></span></div>'+
+    '<div class="banner-main"><b>'+esc(errorTitle)+'</b><span class="msg">'+esc(errorMsg)+'</span>'+
+    (detail?'<div class="error-detail"><b>'+esc(t("serverDetail"))+'</b>'+
+            '<div class="detail-text">'+esc(detail)+'</div></div>':"")+
+    '</div></div>'+
     '<div class="navrow"><button type="button" class="btn" data-back="'+backStep+'">'+(isAr()?"→":"←")+" "+t("back")+'</button>'+
     '<span class="spacer"></span>'+
     '<button type="button" class="btn" id="'+useSampleId+'">'+esc(t("useSample"))+'</button>'+
@@ -1865,8 +1924,8 @@ function stepQuestions(host){
   }
 
   if(pd.status==="error"){
-    host.innerHTML=errorPanelHtml(t("s5t"),t("s5s"),t("paperErrorT"),
-      (pd.error||t("paperErrorS"))+" "+t("paperErrorS"),4,"retryPaperBtn","useSampleBtn",t("retryPaper"));
+    host.innerHTML=errorPanelHtml(t("s5t"),t("s5s"),t("paperErrorT"),t("paperErrorS"),
+      4,"retryPaperBtn","useSampleBtn",t("retryPaper"),pd.error);
     bindCrumbs(host); bindNav(host);
     document.getElementById("retryPaperBtn").addEventListener("click",retryPaperDetails);
     document.getElementById("useSampleBtn").addEventListener("click",useSamplePaperDetails);
