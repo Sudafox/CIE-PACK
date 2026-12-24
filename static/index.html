@@ -1,0 +1,1788 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Cambridge Exam Builder — منشئ الامتحان المجمع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.cdnfonts.com/css/dubai" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eff3; --bg2:#dde7ee; --surface:#ffffff; --surface2:#f4f8fa; --ink:#102a3c; --muted:#5b7284;
+  --line:#d3dee6; --navy:#0f2a3d; --navy2:#16405e; --crimson:#a6192e; --crimson-soft:#fbecee;
+  --teal:#0e7c7b; --teal-soft:#e2f2f1; --gold:#b98a1d; --gold-soft:#faf1da;
+  --ok:#177245; --shadow:0 18px 44px rgba(15,42,61,.13); --shadow-sm:0 4px 16px rgba(15,42,61,.08);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0a151f; --bg2:#0e1e2c; --surface:#12232f; --surface2:#172c3b; --ink:#eaf2f7; --muted:#9db4c3;
+    --line:#26404f; --navy:#0d2233; --navy2:#1b425f; --crimson:#e0576e; --crimson-soft:#3a1d26;
+    --teal:#35b5b3; --teal-soft:#123331; --gold:#d9b45c; --gold-soft:#332a12;
+    --ok:#4cc38a; --shadow:0 18px 44px rgba(0,0,0,.45); --shadow-sm:0 4px 16px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+body{
+  margin:0; background:
+    radial-gradient(900px 420px at 85% -120px, rgba(14,124,123,.16), transparent 60%),
+    radial-gradient(760px 380px at 0% -80px, rgba(166,25,46,.10), transparent 55%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+  color:var(--ink);
+  font-family:"Dubai","Sahel Naskh","Sahl Naskh","Noto Naskh Arabic","IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
+  min-height:100vh;
+}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.ltr{direction:ltr;unicode-bidi:embed}
+.serif{font-family:"Dubai","Noto Naskh Arabic","IBM Plex Sans",system-ui,sans-serif;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+main.wrap{padding-bottom:8px}
+#panelHost{scroll-margin-top:96px}
+.part-picker,.quick,.qgrid{scroll-margin-top:190px;scroll-margin-bottom:300px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.crest{width:36px;height:36px;flex:0 0 auto;border-radius:10px;background:linear-gradient(145deg,var(--navy2),var(--navy));display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+.crest svg{width:20px;height:20px}
+.brand h1{font-size:19px;margin:0;line-height:1.25;font-weight:700}
+.brand p{margin:1px 0 0;color:var(--muted);font-size:13px}
+.top-actions{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lang-toggle{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:var(--shadow-sm)}
+.lang-toggle button{border:0;background:transparent;padding:7px 16px;border-radius:999px;font-weight:600;font-size:14px;min-height:36px;color:var(--muted)}
+.lang-toggle button.on{background:var(--navy);color:#fff}
+.tray-count-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;min-height:42px;box-shadow:var(--shadow-sm)}
+.tray-count-btn .n{background:var(--crimson);color:#fff;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;padding:0 7px;font-size:14px}
+.quit-btn{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;min-height:42px;color:var(--muted)}
+.quit-btn:hover{border-color:var(--crimson);color:var(--crimson)}
+
+/* hero */
+.hero{padding:30px 0 6px;display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+.hero-text{flex:1 1 460px}
+.hero h2{font-size:clamp(28px,4.4vw,44px);line-height:1.18;margin:0 0 10px;font-weight:700}
+.hero h2 .accent{color:var(--crimson)}
+.hero p{margin:0;color:var(--muted);font-size:16.5px;line-height:1.75;max-width:640px}
+.hero-stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 18px;box-shadow:var(--shadow-sm);text-align:center;min-width:104px}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{color:var(--muted);font-size:12.5px}
+
+/* mode tabs */
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 4px}
+.mode-tabs button{flex:1 1 180px;display:flex;align-items:center;justify-content:center;gap:9px;border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;font-weight:700;font-size:15.5px;min-height:56px;color:var(--muted);transition:.15s}
+.mode-tabs button svg{width:16px;height:16px}
+.mode-tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:var(--shadow-sm)}
+.mode-tabs button small{display:block;font-weight:500;font-size:12px;opacity:.8}
+
+/* stepper — wraps, never scrolls sideways */
+.stepper{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
+.step{flex:1 1 128px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px;font-weight:600;font-size:14px;color:var(--muted);min-height:44px;transition:.18s}
+.step .dot{width:28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;font-size:13.5px;flex:0 0 auto}
+.step.now{border-color:var(--navy);color:var(--ink);box-shadow:var(--shadow-sm)}
+.step.now .dot{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.step.done{color:var(--ink)}
+.step.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.step:disabled{opacity:.55;cursor:not-allowed}
+
+/* panel */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:clamp(20px,3.4vw,36px);margin-bottom:18px;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel-head{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.panel-head h3{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.3}
+.panel-head .sub{color:var(--muted);margin:6px 0 0;line-height:1.7;font-size:15px}
+.crumb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.crumb button{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface2);min-height:36px}
+.crumb button:hover{border-color:var(--teal);color:var(--teal)}
+.crumb .k{color:var(--muted);font-weight:500}
+
+/* tools / filters */
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.search{flex:1 1 240px;min-width:0;display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:48px}
+.search input{border:0;background:transparent;flex:1;width:100%;font:inherit;color:var(--ink);min-height:46px;min-width:0}
+.search input:focus{outline:none}
+.search:focus-within{outline:3px solid var(--teal);outline-offset:1px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 18px;font-weight:600;font-size:14px;min-height:44px;color:var(--muted)}
+.filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* cards */
+.grid{display:grid;gap:14px}
+.grid.subjects{grid-template-columns:repeat(auto-fill,minmax(248px,1fr))}
+.grid.years{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
+.grid.seasons{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.grid.papers{grid-template-columns:repeat(auto-fill,minmax(238px,1fr))}
+.card{text-align:start;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:18px;transition:.18s;position:relative;width:100%}
+.card:hover:not(:disabled){border-color:var(--teal);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.card.sel{border-color:var(--crimson);background:var(--crimson-soft)}
+.card:disabled{opacity:.5;cursor:not-allowed}
+.card .check{position:absolute;top:14px;inset-inline-end:14px;width:22px;height:22px;border-radius:50%;background:var(--crimson);color:#fff;display:none;place-items:center;font-size:13px}
+.card.sel .check{display:grid}
+.subj-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin-bottom:10px}
+.card h4{margin:0 0 3px;font-size:17.5px;line-height:1.4}
+.card .en-name{color:var(--muted);font-size:13.5px;line-height:1.55}
+.chiprow{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+.chip.code{background:var(--gold-soft);border-color:transparent;color:var(--gold)}
+.chip.level{background:var(--teal-soft);border-color:transparent;color:var(--teal)}
+.chip.kind-practical{background:var(--crimson-soft);border-color:transparent;color:var(--crimson)}
+.chip.kind-alt{background:var(--gold-soft);border-color:transparent;color:var(--gold)}
+.empty{padding:44px 20px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:var(--radius);line-height:1.8}
+
+.year-card{text-align:center;padding:22px 10px}
+.year-card b{font-size:30px;display:block;line-height:1.1}
+.year-card span{color:var(--muted);font-size:12.5px}
+
+.season-card{padding:22px}
+.season-card .months{display:flex;gap:5px;margin-bottom:14px}
+.season-card .months i{flex:1;height:8px;border-radius:99px;background:var(--surface2);border:1px solid var(--line)}
+.season-card .months i.on{background:var(--teal);border-color:var(--teal)}
+.season-card h4{font-size:21px}
+.avail{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 11px;margin-top:12px;line-height:1.6}
+.avail.yes{background:var(--teal-soft);color:var(--teal)}
+.avail.no{background:var(--crimson-soft);color:var(--crimson)}
+
+.paper-card h4{font-size:23px}
+.paper-card .ptype{color:var(--muted);font-size:14px;line-height:1.6;min-height:22px}
+.paper-meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.paper-meta div b{display:block;font-size:17px}
+.paper-meta div span{color:var(--muted);font-size:11.5px}
+.filecode{margin-top:12px;font-size:12.5px;color:var(--muted);background:var(--surface2);border:1px dashed var(--line);border-radius:10px;padding:7px 11px;display:inline-block}
+
+/* checking / skeleton */
+.checking{display:flex;align-items:center;gap:14px;border:1.5px dashed var(--line);border-radius:var(--radius);padding:22px;color:var(--muted);line-height:1.75;margin-bottom:16px;background:var(--surface2)}
+.spinner{width:30px;height:30px;flex:0 0 auto;border-radius:50%;border:3.5px solid var(--line);border-top-color:var(--teal);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.skel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:14px}
+.skel{height:168px;border-radius:var(--radius);background:linear-gradient(100deg,var(--surface2) 40%,var(--line) 50%,var(--surface2) 60%);background-size:220% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{from{background-position:180% 0}to{background-position:-40% 0}}
+
+/* questions */
+.q-summary{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:var(--radius);padding:20px 24px;margin-bottom:18px}
+.q-summary .big{font-size:46px;font-weight:700;line-height:1}
+.q-summary .lbl{opacity:.85;font-size:14px;line-height:1.6}
+.q-summary .src{margin-inline-start:auto;text-align:end;font-size:14px;line-height:1.8;opacity:.95}
+.qmodes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.qmodes button{flex:1 1 150px;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 13px;font-weight:700;font-size:14.5px;min-height:54px;color:var(--muted);line-height:1.45}
+.qmodes button small{display:block;font-weight:500;font-size:12px;opacity:.85}
+.qmodes button.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px;padding:10px 5px 2px}
+.qbtn{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:13px 6px 10px;font-weight:700;font-size:16px;min-height:60px;transition:.15s;position:relative}
+.qbtn small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:2px}
+.qbtn:hover{border-color:var(--teal);transform:translateY(-2px)}
+.qbtn.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.qbtn.sel small{color:rgba(255,255,255,.85)}
+.qbtn.partial{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.qbtn.range-start{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+.qbtn .ord{position:absolute;top:-9px;inset-inline-end:-7px;background:var(--crimson);color:#fff;min-width:24px;height:24px;border-radius:999px;display:grid;place-items:center;font-size:12.5px;border:2px solid var(--surface);padding:0 5px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:14px 2px 0}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block;vertical-align:-2px;margin-inline-end:6px;border:1.5px solid var(--line)}
+.legend i.s{background:var(--teal);border-color:var(--teal)}
+.legend i.p{background:var(--teal-soft);border-color:var(--teal)}
+.note{color:var(--muted);font-size:12.5px;line-height:1.7;margin-top:16px}
+
+/* part picker */
+.part-picker{margin-top:18px;border:1.5px solid var(--teal);background:var(--teal-soft);border-radius:var(--radius);padding:18px 20px;animation:rise .3s ease both}
+.part-picker h4{margin:0 0 4px;font-size:17px}
+.part-picker p{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.7}
+.part-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.part-row .lbl{font-weight:700;font-size:14px;margin-inline-end:4px}
+.part-btn{min-width:56px;min-height:50px;border:1.5px solid var(--line);background:var(--surface);border-radius:13px;font-weight:700;font-size:16px;padding:9px 14px;position:relative}
+.part-btn:hover{border-color:var(--teal)}
+.part-btn.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.part-btn.active{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+
+/* quick pick */
+.quick{margin-top:26px;border:1.5px solid var(--gold);background:var(--gold-soft);border-radius:var(--radius);padding:20px;animation:rise .3s ease both}
+.quick h4{margin:0 0 4px;font-size:18px}
+.quick p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.7}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+.quick button{display:flex;align-items:center;gap:11px;text-align:start;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font-weight:600;font-size:15px;min-height:58px;transition:.15s;line-height:1.45}
+.quick button:hover{border-color:var(--teal);transform:translateY(-2px)}
+.quick button .qi{width:30px;height:30px;flex:0 0 auto;border-radius:9px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center}
+.quick button .qi svg{width:16px;height:16px}
+.quick button small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+
+/* nav buttons */
+.navrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;align-items:center}
+.btn{border-radius:14px;padding:13px 26px;font-weight:700;font-size:15.5px;min-height:52px;border:1.5px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;gap:9px;transition:.15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.btn.primary{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--muted)}
+.navrow .spacer{flex:1}
+.hint{color:var(--muted);font-size:13.5px}
+
+/* tray — slim & static when empty, sticky box once it holds questions */
+.tray{background:var(--navy);color:#fff;border-radius:22px;box-shadow:0 22px 48px rgba(10,30,45,.4);padding:16px 20px;margin:4px 0 26px}
+.tray.has-items{position:sticky;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);z-index:35}
+.tray.slim{padding:12px 18px;box-shadow:var(--shadow-sm)}
+.tray-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tray-head h4{margin:0;font-size:17px;display:flex;align-items:center;gap:10px}
+.tray-head .n{background:var(--crimson);border-radius:999px;min-width:30px;height:30px;display:grid;place-items:center;padding:0 9px;font-size:15px}
+.tray-head .spacer{flex:1}
+.tray-head .tbtn{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:11px;padding:9px 17px;font-weight:700;font-size:14px;min-height:42px}
+.tray-head .tbtn.go{background:#fff;color:var(--navy);border-color:#fff}
+.tray-empty{color:rgba(255,255,255,.72);font-size:13.5px}
+.tray-body{margin-top:13px;max-height:30vh;overflow-y:auto;padding-inline-end:2px}
+.tray-chips{display:flex;flex-wrap:wrap;gap:9px}
+.tchip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:13px;padding:7px 7px 7px 12px;font-size:13.5px;line-height:1.45}
+[dir="ltr"] .tchip{padding:7px 12px 7px 7px}
+.tchip .ord{background:var(--gold);color:#231a02;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
+.tchip b{font-size:14.5px}
+.tchip .src{opacity:.78;font-size:12px}
+.tchip .acts{display:flex;gap:4px}
+.tchip .x{border:0;background:rgba(255,255,255,.14);color:#fff;width:32px;height:32px;border-radius:9px;font-size:14px;line-height:1;flex:0 0 auto}
+.tchip .x:hover:not(:disabled){background:var(--crimson)}
+.tchip .x.move:hover:not(:disabled){background:var(--teal)}
+.tchip .x:disabled{opacity:.3;cursor:not-allowed}
+
+/* review */
+.title-input{width:100%;border:1.5px solid var(--line);background:var(--surface2);border-radius:14px;padding:14px 17px;font:inherit;font-size:16.5px;color:var(--ink);min-height:54px;margin-bottom:20px}
+.rev-list{display:grid;gap:11px}
+.rev-item{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--surface);flex-wrap:wrap}
+.rev-item .ord{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:0 0 auto}
+.rev-item .main{flex:1 1 220px;min-width:0}
+.rev-item .main b{font-size:16.5px}
+.rev-item .main div{color:var(--muted);font-size:13px;line-height:1.65}
+.rev-item .acts{display:flex;gap:7px}
+.icon-btn{width:42px;height:42px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:16px}
+.icon-btn:hover:not(:disabled){border-color:var(--teal);color:var(--teal)}
+.icon-btn.del:hover{border-color:var(--crimson);color:var(--crimson)}
+.icon-btn:disabled{opacity:.35;cursor:not-allowed}
+.breakdown{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 4px}
+.breakdown .b{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:10px 16px;font-size:13.5px;color:var(--muted)}
+.breakdown .b b{color:var(--ink);font-size:16px;margin-inline-end:6px}
+
+/* random + cache */
+.field{margin-bottom:22px}
+.field>label,.field .flabel{display:block;font-weight:700;margin-bottom:10px;font-size:15.5px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 18px;font-weight:600;font-size:14.5px;min-height:46px;color:var(--muted)}
+.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.seg button.toggle.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+.range-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.range-row input[type=range]{flex:1 1 220px;accent-color:var(--crimson);height:36px}
+.range-val{font-size:26px;font-weight:800;min-width:64px;text-align:center;background:var(--crimson-soft);color:var(--crimson);border-radius:14px;padding:6px 10px}
+.subj-chips{display:flex;gap:8px;flex-wrap:wrap}
+.subj-chips button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;min-height:44px;color:var(--muted)}
+.subj-chips button.on{background:var(--crimson-soft);border-color:var(--crimson);color:var(--crimson)}
+.storage-bar{height:14px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin:10px 0 6px}
+.storage-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:99px;transition:width .4s}
+.cache-list{display:grid;gap:11px;margin-top:18px}
+.cache-item{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;flex-wrap:wrap}
+.cache-item .fic{width:38px;height:38px;border-radius:10px;background:var(--crimson-soft);color:var(--crimson);display:grid;place-items:center;font-weight:800;font-size:11px;flex:0 0 auto}
+.cache-item .main{flex:1 1 200px;min-width:0}
+.cache-item .main b{font-size:15px;word-break:break-all}
+.cache-item .main div{color:var(--muted);font-size:13px;line-height:1.65}
+.verified{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--teal-soft);color:var(--teal)}
+.verified.no{background:var(--gold-soft);color:var(--gold)}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(8,22,33,.62);backdrop-filter:blur(5px);z-index:60;display:grid;place-items:center;padding:18px;animation:fade .2s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border-radius:26px;max-width:560px;width:100%;padding:clamp(24px,4vw,38px);box-shadow:var(--shadow);animation:rise .3s ease both;max-height:92vh;overflow-y:auto}
+.modal .m-icon{width:48px;height:48px;border-radius:15px;background:var(--gold-soft);display:grid;place-items:center;margin-bottom:14px}
+.modal .m-icon svg{width:24px;height:24px}
+.modal h3{margin:0 0 8px;font-size:25px;line-height:1.35}
+.modal p{color:var(--muted);line-height:1.8;margin:0 0 20px}
+.opt{display:flex;gap:13px;align-items:flex-start;width:100%;text-align:start;border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:16px 18px;margin-bottom:11px;transition:.15s;min-height:64px}
+.opt:hover{border-color:var(--teal)}
+.opt.sel{border-color:var(--crimson);background:var(--crimson-soft)}
+.opt .radio{width:23px;height:23px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;margin-top:2px;display:grid;place-items:center}
+.opt.sel .radio{border-color:var(--crimson)}
+.opt.sel .radio::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--crimson)}
+.opt b{display:block;font-size:16px;margin-bottom:2px}
+.opt span{color:var(--muted);font-size:13.5px;line-height:1.65}
+
+/* final */
+.final-hero{text-align:center;padding:14px 0 6px}
+.final-hero .seal{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;background:var(--teal-soft);display:grid;place-items:center}
+.final-hero .seal svg{width:30px;height:30px}
+.final-hero h3{font-size:clamp(24px,3.6vw,34px);margin:0 0 10px}
+.final-hero p{color:var(--muted);line-height:1.85;max-width:580px;margin:0 auto}
+.pdf-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;margin:24px 0 4px}
+.pdf-card{border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;gap:14px;align-items:center}
+a.pdf-card{text-decoration:none;color:inherit;transition:.15s}
+a.pdf-card:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+a.pdf-card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pdf-card .fic{width:42px;height:42px;border-radius:12px;background:var(--crimson-soft);color:var(--crimson);display:grid;place-items:center;font-weight:800;font-size:12px;flex:0 0 auto}
+.pdf-card.ms .fic{background:var(--teal-soft);color:var(--teal)}
+.pdf-card b{display:block;font-size:15.5px;margin-bottom:2px}
+.pdf-card span{color:var(--muted);font-size:13px;line-height:1.6}
+.pdf-card .dl-cta{margin-inline-start:auto;flex:0 0 auto;background:var(--crimson);color:#fff;font-weight:700;font-size:14px;border-radius:11px;padding:10px 18px;line-height:1.4}
+.pdf-card.ms .dl-cta{background:var(--teal)}
+a.btn{text-decoration:none}
+.dl-note{color:var(--muted);font-size:13px;line-height:1.75;text-align:center;margin:14px auto 0;max-width:640px}
+.summary-box{background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:20px 0;line-height:2;font-size:15px;white-space:pre-wrap;word-break:break-word}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px;line-height:1.8}
+
+.toast{position:fixed;top:96px;inset-inline-start:50%;transform:translateX(50%);background:var(--navy);color:#fff;border-radius:14px;padding:13px 22px;font-weight:600;font-size:14.5px;box-shadow:var(--shadow);z-index:80;animation:rise .25s ease both;max-width:calc(100vw - 36px);text-align:center}
+[dir="ltr"] .toast{transform:translateX(-50%)}
+
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .top-in{gap:10px}
+  .brand h1{font-size:16.5px}
+  .top-actions{gap:7px;margin-inline-start:0;flex:1 1 100%;min-width:0;max-width:100%}
+  .top-actions>*{min-width:0}
+  .lang-toggle button{padding:7px 12px}
+  .tray-count-btn{padding:8px 12px}
+  .quit-btn{padding:8px 12px}
+  #panelHost{scroll-margin-top:188px}
+  .tray-body{max-height:20vh}
+  .tchip .src{display:none}
+  .tray-head h4{font-size:15.5px}
+  .toast{top:196px}
+  .hero{padding-top:20px}
+  .stat{min-width:88px;padding:10px 12px}
+  .qgrid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}
+  .q-summary .src{text-align:start;margin-inline-start:0}
+  .tray{padding:14px 15px;border-radius:18px}
+  .tray.slim{padding:11px 15px}
+  .brand p{display:none}
+  .navrow .btn{flex:1 1 auto;justify-content:center}
+  .pdf-card{flex-wrap:wrap}
+  .pdf-card .dl-cta{width:100%;text-align:center;margin-inline-start:0;padding:13px 18px;font-size:15.5px}
+  .step{flex:1 1 30%;font-size:13px;padding:7px 8px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <div class="crest" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e8c766" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6l7-3z"/><path d="M8.5 12.2l2.4 2.4 4.6-4.9"/></svg>
+      </div>
+      <div>
+        <h1 id="brandTitle">منشئ امتحان كامبردج المجمع</h1>
+        <p id="brandSub" class="ltr">Cambridge Exam Builder</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="langAr" class="on" type="button">العربية</button>
+        <button id="langEn" type="button">English</button>
+      </div>
+      <button class="tray-count-btn" id="trayCountBtn" type="button">
+        <span id="trayCountLbl">الأسئلة المختارة</span><span class="n" id="trayCountN">0</span>
+      </button>
+      <button class="quit-btn" id="quitBtn" type="button">خروج</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-text">
+      <h2 id="heroTitle"></h2>
+      <p id="heroSub"></p>
+    </div>
+    <div class="hero-stats" id="heroStats"></div>
+  </section>
+
+  <div class="mode-tabs" id="modeTabs" role="tablist"></div>
+  <nav class="stepper" id="stepper" aria-label="Steps"></nav>
+  <div id="panelHost"></div>
+  <section class="tray slim" id="tray" aria-live="polite"></section>
+</main>
+
+<footer id="footNote"></footer>
+<div id="modalHost"></div>
+<div id="toastHost"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Cambridge Exam Builder — UI prototype for cambridge_question_pack.py
+   ---------------------------------------------------------------------
+   DATA LAYER (structured for the Python backend):
+     CATALOG          -> the 12 IGCSE subjects of the programme
+     CANDIDATE_PAPERS -> 11..63 paper codes the programme tries
+     availabilityFor(subject, year, season)
+                      -> SAMPLE availability for this prototype.
+                         In production the Python side checks the
+                         past-paper sites and returns only what exists;
+                         F/M is available or not per subject+year+source,
+                         never hard-coded off.
+     questionCount    -> sample counts per component, replaced by the
+                         counts parsed from the real papers.
+   The exported JSON manifest mirrors what the Python pack builder
+   consumes: ordered questions + qp/ms file codes + mark-scheme flag.
+   ===================================================================== */
+
+function comp(n,q,marks,mins,typeEn,typeAr,kind){
+  return {n:n,q:q,marks:marks,mins:mins,typeEn:typeEn,typeAr:typeAr,kind:kind||null};
+}
+var CATALOG=[
+ {code:"0625",en:"Physics",ar:"الفيزياء",cat:"science",hue:"#0e7c7b",icon:"atom",
+  comps:[comp(1,40,40,45,"MCQ — Core","اختيار من متعدد — أساسي"),comp(2,40,40,45,"MCQ — Extended","اختيار من متعدد — متقدم"),comp(3,12,80,75,"Theory — Core","نظري — أساسي"),comp(4,12,80,75,"Theory — Extended","نظري — متقدم"),comp(5,4,40,75,"Practical test","اختبار عملي"),comp(6,4,40,60,"Alternative to practical","بديل العملي")]},
+ {code:"0580",en:"Mathematics",ar:"الرياضيات",cat:"science",hue:"#16405e",icon:"sigma",
+  comps:[comp(1,25,56,60,"Core","المستوى الأساسي (Core)"),comp(2,22,70,90,"Extended","المستوى المتقدم (Extended)"),comp(3,10,104,120,"Core","المستوى الأساسي (Core)"),comp(4,11,130,150,"Extended","المستوى المتقدم (Extended)")]},
+ {code:"0620",en:"Chemistry",ar:"الكيمياء",cat:"science",hue:"#a6192e",icon:"flask",
+  comps:[comp(1,40,40,45,"MCQ — Core","اختيار من متعدد — أساسي"),comp(2,40,40,45,"MCQ — Extended","اختيار من متعدد — متقدم"),comp(3,12,80,75,"Theory — Core","نظري — أساسي"),comp(4,12,80,75,"Theory — Extended","نظري — متقدم"),comp(5,4,40,75,"Practical test","اختبار عملي"),comp(6,4,40,60,"Alternative to practical","بديل العملي")]},
+ {code:"0610",en:"Biology",ar:"الأحياء",cat:"science",hue:"#177245",icon:"leaf",
+  comps:[comp(1,40,40,45,"MCQ — Core","اختيار من متعدد — أساسي"),comp(2,40,40,45,"MCQ — Extended","اختيار من متعدد — متقدم"),comp(3,12,80,75,"Theory — Core","نظري — أساسي"),comp(4,12,80,75,"Theory — Extended","نظري — متقدم"),comp(5,4,40,75,"Practical test","اختبار عملي"),comp(6,4,40,60,"Alternative to practical","بديل العملي")]},
+ {code:"0500",en:"English — First Language",ar:"الإنجليزية — لغة أولى",cat:"language",hue:"#8a5a12",icon:"book",
+  comps:[comp(1,5,80,120,"Reading","القراءة"),comp(2,3,80,120,"Directed writing & composition","الكتابة الموجهة والإنشاء")]},
+ {code:"0478",en:"Computer Science",ar:"علوم الحاسب",cat:"tech",hue:"#334155",icon:"code",
+  comps:[comp(1,15,75,105,"Theory","نظري"),comp(2,8,75,105,"Problem-solving & programming","حل المشكلات والبرمجة")]},
+ {code:"0455",en:"Economics",ar:"الاقتصاد",cat:"business",hue:"#9a3412",icon:"chart",
+  comps:[comp(1,30,30,45,"Multiple choice","اختيار من متعدد"),comp(2,6,90,135,"Structured","أسئلة منظمة")]},
+ {code:"0680",en:"Environmental Management",ar:"الإدارة البيئية",cat:"science",hue:"#15803d",icon:"globe",
+  comps:[comp(1,10,80,105,"Theory","نظري"),comp(2,6,80,105,"Management in context","الإدارة في السياق")]},
+ {code:"0510",en:"English — Second Language (oral endorsement)",ar:"الإنجليزية — لغة ثانية (اعتماد شفهي)",cat:"language",hue:"#b45309",icon:"book",
+  comps:[comp(1,7,70,120,"Reading & writing","القراءة والكتابة"),comp(2,5,50,50,"Listening","الاستماع"),comp(3,3,30,15,"Speaking","المحادثة الشفهية","oral")]},
+ {code:"0417",en:"ICT",ar:"تكنولوجيا المعلومات والاتصالات",cat:"tech",hue:"#0f766e",icon:"calc",
+  comps:[comp(1,18,80,90,"Theory","نظري"),comp(2,6,80,135,"Document production","إنتاج المستندات","practical"),comp(3,6,80,135,"Data manipulation","معالجة البيانات","practical")]},
+ {code:"0471",en:"Travel and Tourism",ar:"السفر والسياحة",cat:"business",hue:"#6d28d9",icon:"globe",
+  comps:[comp(1,8,100,120,"Key terms & concepts","المصطلحات والمفاهيم الأساسية"),comp(2,6,100,150,"Managing & marketing destinations","إدارة الوجهات وتسويقها")]},
+ {code:"0450",en:"Business Studies",ar:"دراسات الأعمال",cat:"business",hue:"#7c2d12",icon:"brief",
+  comps:[comp(1,5,80,90,"Short answer & data response","إجابات قصيرة وتحليل بيانات"),comp(2,5,80,90,"Case study","دراسة حالة")]}
+];
+
+/* Paper codes the programme probes: component (1st digit) x variant (2nd). */
+var CANDIDATE_PAPERS=["11","12","13","21","22","23","31","32","33","41","42","43","51","52","53","61","62","63"];
+
+var CURRENT_YEAR=new Date().getFullYear();
+var YEARS=[]; for(var yy=CURRENT_YEAR;yy>=2010;yy--) YEARS.push(yy);
+
+var SEASONS=[
+ {id:"fm",code:"m",tag:"F/M",en:"February – March",ar:"فبراير – مارس",shortEn:"Feb/Mar",shortAr:"فبراير/مارس",months:[1,2]},
+ {id:"mj",code:"s",tag:"M/J",en:"May – June",ar:"مايو – يونيو",shortEn:"May/June",shortAr:"مايو/يونيو",months:[4,5]},
+ {id:"on",code:"w",tag:"O/N",en:"October – November",ar:"أكتوبر – نوفمبر",shortEn:"Oct/Nov",shortAr:"أكتوبر/نوفمبر",months:[9,10]}
+];
+
+/* --- sample availability adapter (replace with backend check) --- */
+function hashOf(str){var h=0;for(var i=0;i<str.length;i++){h=(h*31+str.charCodeAt(i))>>>0;}return h;}
+function seasonAvailable(subject,year,seasonId){
+  /* F/M exists for many subject/year pairs and is missing for others,
+     depending on the source site. Sample rule only. */
+  if(seasonId!=="fm") return true;
+  return hashOf(subject.code+"|"+year+"|fm")%4!==0;
+}
+function paperKind(componentDef){
+  if(componentDef.kind) return componentDef.kind;          /* oral / practical overrides */
+  if(componentDef.n===5) return "practical";
+  if(componentDef.n===6) return "alt";
+  return "written";
+}
+function papersFor(subject,year,seasonId){
+  var out=[];
+  CANDIDATE_PAPERS.forEach(function(code){
+    var compN=parseInt(code.charAt(0),10), variant=parseInt(code.charAt(1),10);
+    var cdef=subject.comps.filter(function(c){return c.n===compN;})[0];
+    if(!cdef) return;                                       /* subject has no such component */
+    if(seasonId==="fm" && variant!==2) return;              /* F/M series: variant 2 only */
+    if(year<=2012 && variant===3 && hashOf(subject.code+year+code)%2===0) return; /* older years: fewer variants on source sites (sample) */
+    out.push({code:code,comp:compN,variant:variant,q:cdef.q,marks:cdef.marks,mins:cdef.mins,
+              typeEn:cdef.typeEn,typeAr:cdef.typeAr,kind:paperKind(cdef)});
+  });
+  return out;
+}
+function fileCode(subject,year,season,paperCode,kind){
+  return subject.code+"_"+season.code+String(year).slice(2)+"_"+kind+"_"+paperCode;
+}
+
+/* sample downloaded-papers cache (backend owns the real folder) */
+var SAMPLE_CACHE=[
+ {file:"0625_s24_qp_21.pdf",subjectCode:"0625",kind:"qp",sizeMB:1.84,when:"2026-12-20",verified:true},
+ {file:"0625_s24_ms_21.pdf",subjectCode:"0625",kind:"ms",sizeMB:0.92,when:"2026-12-20",verified:true},
+ {file:"0580_w23_qp_42.pdf",subjectCode:"0580",kind:"qp",sizeMB:1.21,when:"2026-12-18",verified:true},
+ {file:"0620_m24_qp_22.pdf",subjectCode:"0620",kind:"qp",sizeMB:2.03,when:"2026-12-15",verified:true},
+ {file:"0610_s23_ms_41.pdf",subjectCode:"0610",kind:"ms",sizeMB:0.77,when:"2026-12-11",verified:false},
+ {file:"0478_w24_qp_12.pdf",subjectCode:"0478",kind:"qp",sizeMB:0.64,when:"2026-12-09",verified:true}
+];
+
+/* ---------------- i18n ---------------- */
+var STR={
+ ar:{
+  brand:"منشئ امتحان كامبردج المجمع",brandSub:"Cambridge Exam Builder",quit:"خروج",
+  heroTitle:'جمّع امتحانك من أسئلة كامبردج، <span class="accent">سؤالًا بسؤال</span>',
+  heroSub:"اختر المادة والسنة والموسم والورقة، ثم انتقِ الأسئلة — كاملة أو أجزاء منها أو نطاقات. كل اختيار يأخذ مكانه بالترتيب في صندوق الامتحان بالأسفل، وفي النهاية تقرر إن كنت تريد نموذج الإجابة معه.",
+  statSubjects:"مادة IGCSE",statYears:"سنة امتحانات",statSeasons:"مواسم في السنة",
+  modeManual:"بناء يدوي",modeManualS:"اختر الأسئلة بنفسك",
+  modeRandom:"امتحان عشوائي",modeRandomS:"من أوراق وسنوات متعددة",
+  modeCache:"الأوراق المحملة",modeCacheS:"إدارة الكاش والتحقق",
+  steps:["المادة","السنة","الموسم","الورقة","الأسئلة","المراجعة"],
+  trayLbl:"الأسئلة المختارة",
+  s1t:"اختر المادة",s1s:"مواد IGCSE الاثنتا عشرة في البرنامج. ابحث بالاسم أو الكود، أو صفِّ حسب المجال.",
+  searchPh:"ابحث عن مادة أو كود… مثال: فيزياء أو 0625",
+  cats:{all:"الكل",science:"علوم ورياضيات",language:"لغات",business:"أعمال وإنسانيات",tech:"تقنية"},
+  papersWord:"ورقة",noSubjects:"لا توجد مادة مطابقة لبحثك. جرّب كلمة أخرى أو امسح التصفية.",
+  s2t:"اختر السنة",s2s:"من 2010 حتى السنة الحالية، الأحدث أولًا.",
+  s3t:"اختر الموسم",s3s:"ثلاثة مواسم: مايو–يونيو، أكتوبر–نوفمبر، وفبراير–مارس. فبراير–مارس يتاح في سنوات ومواد دون أخرى حسب ما هو موجود فعلًا على مواقع الأوراق.",
+  available:"متاح",notAvailable:"غير متاح",
+  fmMissing:"غير متاح لهذه المادة في هذه السنة على المصدر",
+  fmNote:"أوراق المتغير الثاني فقط (…2)",
+  checkingPapers:"جارٍ التحقق من الأوراق المتاحة فعلًا لهذا الموسم على مواقع الأوراق…",
+  checkingNote:"تظهر فقط الأوراق الموجودة فعلًا. التوفر هنا نموذجي لعرض الواجهة حتى يُربط بفحص البرنامج الحقيقي.",
+  s4t:"اختر ورقة الامتحان",s4s:"الأوراق المتاحة في الموسم الذي اخترته، من بين الأوراق المرشحة 11 إلى 63.",
+  questions:"سؤال",marks:"درجة",minutes:"دقيقة",
+  component:"المكوّن",variant:"المتغير",
+  kindWritten:"تحريري",kindPractical:"عملي",kindOral:"شفهي",kindAlt:"بديل العملي",
+  s5t:"اختر الأسئلة",s5s:"اختر سؤالًا كاملًا، أو جزءًا منه مثل 2a، أو جزءًا فرعيًا مثل 2a.iii، أو نطاقًا مثل 1–5. الرقم الأحمر هو ترتيب الاختيار في امتحانك.",
+  totalInPaper:"سؤالًا في هذه الورقة كلها",
+  qmWhole:"سؤال كامل",qmWholeS:"مثال: Q7",
+  qmPart:"جزء من سؤال",qmPartS:"مثال: 2a",
+  qmSub:"جزء فرعي",qmSubS:"مثال: 2a.iii",
+  qmRange:"نطاق أسئلة",qmRangeS:"مثال: 1–5",
+  legendFree:"متاح للاختيار",legendSel:"مضاف كاملًا",legendPartial:"مضاف منه جزء",
+  partPickT:"أجزاء السؤال",partPickS:"اضغط أي جزء لإضافته أو إلغائه. يمكنك إضافة أكثر من جزء من نفس السؤال.",
+  subPickS:"اختر الجزء أولًا، ثم الجزء الفرعي لإضافته أو إلغائه.",
+  partLbl:"الجزء",subLbl:"الجزء الفرعي",
+  rangeHint:"اضغط أول سؤال في النطاق، ثم آخر سؤال.",
+  rangeStart:"بداية النطاق",rangePicked:"اخترت البداية — الآن اضغط آخر سؤال في النطاق، أو نفس السؤال لإلغاء البداية.",
+  overlap:"هذا الاختيار يتداخل مع اختيار موجود في امتحانك",
+  quickT:"أضفت إلى امتحانك — من أين تختار التالي؟",
+  quickS:"يمكنك المتابعة من نفس الورقة، أو الانتقال لموسم أو سنة أخرى، وكل ما اخترته محفوظ بالترتيب بالأسفل.",
+  qSamePaper:"سؤال آخر من نفس الورقة",qSamePaperS:"ابقَ هنا واختر سؤالًا آخر",
+  qSameSeason:"سؤال آخر من نفس الموسم",qSameSeasonS:"ورقة مختلفة، نفس السنة والموسم",
+  qOtherSeason:"سؤال آخر من موسم آخر",qOtherSeasonS:"نفس السنة، موسم مختلف",
+  qOtherYear:"سؤال آخر من سنة أخرى",qOtherYearS:"ارجع لاختيار سنة جديدة",
+  back:"رجوع",next:"التالي",finishReview:"إنهاء ومراجعة الامتحان",
+  needOne:"اختر سؤالًا واحدًا على الأقل للمتابعة",
+  trayT:"صندوق الامتحان المجمع",
+  trayEmpty:"فارغ بعد — اختياراتك ستظهر هنا بترتيبها.",
+  clear:"مسح الكل",review:"مراجعة وترتيب",
+  added:"أُضيف إلى امتحانك",removed:"حُذف من امتحانك",cleared:"تم مسح كل الأسئلة المختارة",
+  moveUp:"تحريك لأعلى",moveDown:"تحريك لأسفل",del:"حذف",
+  s6t:"مراجعة الامتحان المجمع",s6s:"رتّب الأسئلة بالأسهم، واحذف ما لا تريده، ثم اضغط «التالي».",
+  titlePh:"عنوان الامتحان… مثال: امتحان فيزياء مجمع — الفصل الأول",titleLbl:"عنوان الامتحان",
+  totalQ:"اختيارًا في الامتحان",fromPapers:"ورقة مختلفة",fromSeasons:"موسمًا",fromYears:"سنة",
+  addMore:"إضافة أسئلة أخرى",
+  modalT:"هل تريد إجابات الأسئلة التي اخترتها؟",
+  modalS:"اختيارك هنا بيتحفظ في ملف القائمة اللي هتنزله دلوقتي، وعند ربط برنامج البايثون بيتبني على أساسه ملف PDF للأسئلة وملف مطابق لنموذج الإجابة (Mark Scheme)، أو ملف الأسئلة وحده.",
+  optSeparate:"نعم — PDF أسئلة + PDF إجابات منفصل",optSeparateS:"عند ربط البرنامج: ملف للامتحان وملف آخر مستقل للإجابات — مناسب للمعلم.",
+  optYes:"نعم — الإجابات مع الامتحان",optYesS:"عند ربط البرنامج: تُرفق إجابات كل سؤال مختار في نفس الحزمة.",
+  optNo:"لا، الامتحان فقط",optNoS:"عند ربط البرنامج: PDF الأسئلة وحده، جاهز للتوزيع على الطلاب.",
+  confirm:"تأكيد وإنشاء الملف",cancel:"إلغاء",
+  finalT:"قائمة اختياراتك جاهزة — الملف اتعمل",
+  finalS:"اضغط زر «تنزيل PDF» تحت وهينزل على جهازك على طول ملف فيه أسئلتك المختارة بترتيبها النهائي ومصدر كل سؤال (المادة والسنة والموسم والورقة وكود ملفها). ده ملف القائمة والمصادر؛ نص الأسئلة نفسه بيتبني عند ربط برنامج البايثون.",
+  pdfQuestions:"ملف PDF — قائمة الأسئلة المختارة ومصادرها",pdfMs:"ملف PDF — قائمة مصادر نموذج الإجابة",pdfBoth:"ملف PDF — قائمة الأسئلة ومصادر الإجابات معًا",
+  pdfVerified:"جاهز للتنزيل الآن",
+  dlPdf:"تنزيل PDF ⬇",dlStarted:"بدأ تنزيل الملف — شوفه في التنزيلات",
+  dlNote:"الـPDF ده فيه قائمة الأسئلة اللي اخترتها بترتيبها ومصادرها. نص الأسئلة نفسه من أوراق كامبردج بيتبني لما الواجهة تتربط ببرنامج البايثون اللي بيحمّل الأوراق. لو التنزيل مبدأش، اضغط مطولًا على زر التنزيل واختار «تنزيل الرابط»، أو انسخ الملخص تحت.",
+  dlJson:"تنزيل ملف JSON للبرنامج",dlTxt:"تنزيل ملخص نصي",copy:"نسخ الملخص",copied:"تم نسخ الملخص",
+  newExam:"بدء امتحان جديد",editSel:"تعديل الاختيارات",
+  withAnswers:"مع الإجابات",separateAnswers:"الإجابات في PDF منفصل",noAnswers:"بدون إجابات",
+  question:"السؤال",examTitleDefault:"امتحان كامبردج مجمع",
+  randT:"امتحان عشوائي",randS:"يختار البرنامج أسئلة عشوائية من أوراق متعددة عبر السنوات الأخيرة، ثم تراجعها وترتبها قبل الإنهاء.",
+  randSubject:"المادة",randCount:"عدد الأسئلة",randYears:"من آخر كم سنة؟",
+  yearsWord:"سنوات",allYears:"كل السنوات",
+  randSeasons:"المواسم المشمولة",randMode:"عند التوليد",
+  randReplace:"استبدال اختياراتي الحالية",randAppend:"إضافة إلى اختياراتي",
+  randGo:"توليد الامتحان العشوائي",randWorking:"جارٍ سحب الأسئلة من الأوراق المتاحة…",
+  randDone:"تم توليد الامتحان العشوائي",randReview:"مراجعة الأسئلة المولدة",
+  cacheT:"الأوراق المحملة (الكاش)",cacheS:"الأوراق التي حمّلها البرنامج من قبل تبقى هنا لإعادة استخدامها دون تحميل جديد، مع التحقق من سلامتها.",
+  cacheUsed:"المساحة المستخدمة",cacheFiles:"ملفًا محملًا",cacheClear:"مسح الكاش كله",
+  cacheVerify:"إعادة التحقق من الكل",cacheVerifying:"جارٍ التحقق من سلامة الملفات…",
+  cacheVerifiedAll:"كل الملفات سليمة ومتحقق منها",
+  verified:"متحقق منه ✓",notVerified:"يحتاج تحققًا",
+  qpFile:"ورقة أسئلة",msFile:"نموذج إجابة",downloadedOn:"حُمّل في",
+  cacheEmpty:"الكاش فارغ. الأوراق التي يحملها البرنامج ستظهر هنا.",
+  cacheNote:"بيانات كاش نموذجية لعرض الواجهة؛ البرنامج يدير المجلد الحقيقي.",
+  quitT:"الخروج وبدء من جديد؟",quitS:"ستفقد الاختيارات الحالية غير المحفوظة وترجع لاختيار المادة.",
+  quitYes:"نعم، خروج وتصفير",quitNo:"البقاء هنا",
+  foot:"واجهة نموذجية لبرنامج cambridge_question_pack.py — التوفر وأعداد الأسئلة والكاش هنا بيانات عرض، وتُربط بفحص البرنامج الحقيقي لمواقع الأوراق عند التشغيل."
+ },
+ en:{
+  brand:"Cambridge Exam Builder",brandSub:"منشئ امتحان كامبردج المجمع",quit:"Quit",
+  heroTitle:'Build your exam from Cambridge questions, <span class="accent">one by one</span>',
+  heroSub:"Pick the subject, year, season and paper, then choose questions — whole, parts, sub-parts or ranges. Every pick takes its place in order in the exam box below, and at the end you decide whether the mark scheme comes with it.",
+  statSubjects:"IGCSE subjects",statYears:"exam years",statSeasons:"seasons a year",
+  modeManual:"Build manually",modeManualS:"Pick the questions yourself",
+  modeRandom:"Random exam",modeRandomS:"From several papers & years",
+  modeCache:"Downloaded papers",modeCacheS:"Cache & verification",
+  steps:["Subject","Year","Season","Paper","Questions","Review"],
+  trayLbl:"Selected questions",
+  s1t:"Choose the subject",s1s:"The programme's twelve IGCSE subjects. Search by name or code, or filter by field.",
+  searchPh:"Search a subject or code… e.g. Physics or 0625",
+  cats:{all:"All",science:"Science & Maths",language:"Languages",business:"Business & Humanities",tech:"Technology"},
+  papersWord:"papers",noSubjects:"No subject matches your search. Try another word or clear the filter.",
+  s2t:"Choose the year",s2s:"From 2010 to the current year, newest first.",
+  s3t:"Choose the season",s3s:"Three seasons: May–June, October–November and February–March. February–March exists for some subject/year pairs and not others, depending on what the past-paper sites actually have.",
+  available:"Available",notAvailable:"Not available",
+  fmMissing:"Not available for this subject in this year on the source",
+  fmNote:"Variant 2 papers only (…2)",
+  checkingPapers:"Checking which papers actually exist for this season on the past-paper sites…",
+  checkingNote:"Only papers that really exist are shown. Availability here is sample data for the interface until linked to the programme's real check.",
+  s4t:"Choose the exam paper",s4s:"Papers available in your season, from the candidate papers 11 to 63.",
+  questions:"questions",marks:"marks",minutes:"minutes",
+  component:"Component",variant:"Variant",
+  kindWritten:"Written",kindPractical:"Practical",kindOral:"Oral",kindAlt:"Alternative to practical",
+  s5t:"Choose the questions",s5s:"Pick a whole question, a part like 2a, a sub-part like 2a.iii, or a range like 1–5. The red number is the pick's order in your exam.",
+  totalInPaper:"questions in this paper in total",
+  qmWhole:"Whole question",qmWholeS:"e.g. Q7",
+  qmPart:"Part of a question",qmPartS:"e.g. 2a",
+  qmSub:"Sub-part",qmSubS:"e.g. 2a.iii",
+  qmRange:"Question range",qmRangeS:"e.g. 1–5",
+  legendFree:"Available to pick",legendSel:"Added whole",legendPartial:"Part added",
+  partPickT:"Parts of question",partPickS:"Tap any part to add or remove it. You can add several parts of the same question.",
+  subPickS:"Choose the part first, then the sub-part to add or remove.",
+  partLbl:"Part",subLbl:"Sub-part",
+  rangeHint:"Tap the first question of the range, then the last.",
+  rangeStart:"Range start",rangePicked:"Start picked — now tap the last question of the range, or the same one to cancel.",
+  overlap:"That pick overlaps one already in your exam",
+  quickT:"Added to your exam — where does the next pick come from?",
+  quickS:"Stay in this paper, or jump to another season or year. Everything you picked stays in order below.",
+  qSamePaper:"Another question from the same paper",qSamePaperS:"Stay here and pick another",
+  qSameSeason:"Another question from the same season",qSameSeasonS:"A different paper, same year and season",
+  qOtherSeason:"Another question from another season",qOtherSeasonS:"Same year, different season",
+  qOtherYear:"Another question from another year",qOtherYearS:"Go back and pick a new year",
+  back:"Back",next:"Next",finishReview:"Finish & review the exam",
+  needOne:"Pick at least one question to continue",
+  trayT:"Your compiled exam box",
+  trayEmpty:"Empty so far — your picks will appear here in order.",
+  clear:"Clear all",review:"Review & reorder",
+  added:"Added to your exam",removed:"Removed from your exam",cleared:"All selected questions cleared",
+  moveUp:"Move up",moveDown:"Move down",del:"Delete",
+  s6t:"Review your compiled exam",s6s:"Reorder with the arrows, delete anything you don't want, then press Next.",
+  titlePh:"Exam title… e.g. Physics compiled exam — Chapter 1",titleLbl:"Exam title",
+  totalQ:"picks in the exam",fromPapers:"different papers",fromSeasons:"seasons",fromYears:"years",
+  addMore:"Add more questions",
+  modalT:"Do you want the answers for the questions you picked?",
+  modalS:"Your choice is saved in the list file you download now; once the Python programme is linked it builds a questions PDF plus a matching mark-scheme PDF from it, or the questions file on its own.",
+  optSeparate:"Yes — questions PDF + separate answers PDF",optSeparateS:"Once linked: one file for the exam, a separate one for the answers — handy for the teacher.",
+  optYes:"Yes — answers with the exam",optYesS:"Once linked: each selected question's mark scheme is included in the same pack.",
+  optNo:"No, exam only",optNoS:"Once linked: the questions PDF alone, ready to hand out to students.",
+  confirm:"Confirm & create the file",cancel:"Cancel",
+  finalT:"Your selection list is ready — the file is made",
+  finalS:"Tap a “Download PDF” button below and a file downloads straight to your device with your chosen questions in their final order and each one's source (subject, year, season, paper and its file code). This is the selection-and-sources file; the question text itself is built once the Python programme is linked.",
+  pdfQuestions:"PDF — Chosen questions & sources list",pdfMs:"PDF — Mark-scheme sources list",pdfBoth:"PDF — Questions & answer sources list",
+  pdfVerified:"Ready to download now",
+  dlPdf:"Download PDF ⬇",dlStarted:"Download started — check your downloads",
+  dlNote:"This PDF holds your chosen questions in order with their sources. The Cambridge question text itself is built once this interface is linked to the Python programme that downloads the papers. If the download does not start, long-press the download button and choose “Download link”, or copy the summary below.",
+  dlJson:"Download JSON for the programme",dlTxt:"Download text summary",copy:"Copy summary",copied:"Summary copied",
+  newExam:"Start a new exam",editSel:"Edit selections",
+  withAnswers:"with answers",separateAnswers:"answers in a separate PDF",noAnswers:"without answers",
+  question:"Question",examTitleDefault:"Cambridge compiled exam",
+  randT:"Random exam",randS:"The programme draws random questions from several papers across recent years; you then review and reorder them before finishing.",
+  randSubject:"Subject",randCount:"Number of questions",randYears:"From the last how many years?",
+  yearsWord:"years",allYears:"All years",
+  randSeasons:"Seasons included",randMode:"When generating",
+  randReplace:"Replace my current picks",randAppend:"Add to my current picks",
+  randGo:"Generate the random exam",randWorking:"Drawing questions from the available papers…",
+  randDone:"Random exam generated",randReview:"Review the generated questions",
+  cacheT:"Downloaded papers (cache)",cacheS:"Papers the programme downloaded before stay here for reuse without downloading again, with integrity verification.",
+  cacheUsed:"Space used",cacheFiles:"downloaded files",cacheClear:"Clear the whole cache",
+  cacheVerify:"Re-verify everything",cacheVerifying:"Verifying file integrity…",
+  cacheVerifiedAll:"All files are intact and verified",
+  verified:"Verified ✓",notVerified:"Needs verification",
+  qpFile:"Question paper",msFile:"Mark scheme",downloadedOn:"Downloaded",
+  cacheEmpty:"The cache is empty. Papers the programme downloads will appear here.",
+  cacheNote:"Sample cache data for the interface; the programme manages the real folder.",
+  quitT:"Quit and start over?",quitS:"Your current unsaved picks will be lost and you'll return to choosing a subject.",
+  quitYes:"Yes, quit & reset",quitNo:"Stay here",
+  foot:"Prototype interface for cambridge_question_pack.py — availability, question counts and cache here are display data, linked to the programme's real past-paper checks when running."
+ }
+};
+
+/* ---------------- state ---------------- */
+var state={
+  lang:"ar", mode:"manual", step:1,
+  subject:null, year:null, season:null, paper:null,
+  tray:[], /* {key,subjectCode,year,seasonId,paperCode,q,qEnd,label,granularity} */
+  search:"", catFilter:"all",
+  qMode:"whole", partPick:null, rangeStart:null,
+  checkingPapersFor:null, papersReady:false,
+  answers:null, examTitle:"", finished:false,
+  random:{subjectCode:"0625",count:10,yearsBack:5,seasons:{fm:true,mj:true,on:true},append:false,working:false,done:false},
+  cache:SAMPLE_CACHE.slice(), cacheVerifying:false
+};
+function t(k){ return STR[state.lang][k]; }
+function isAr(){ return state.lang==="ar"; }
+function subjectByCode(c){ return CATALOG.filter(function(s){return s.code===c;})[0]; }
+function seasonById(id){ return SEASONS.filter(function(s){return s.id===id;})[0]; }
+function subjName(s){ return isAr()? s.ar : s.en; }
+function subjAlt(s){ return isAr()? s.en : s.ar; }
+function seasonName(s){ return isAr()? s.ar : s.en; }
+function seasonShort(s){ return isAr()? s.shortAr : s.shortEn; }
+function esc(x){ return String(x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function kindLabel(kind){
+  return kind==="practical"?t("kindPractical"):kind==="oral"?t("kindOral"):kind==="alt"?t("kindAlt"):t("kindWritten");
+}
+
+var ICONS={
+ sigma:'<path d="M17 5H8l6 7-6 7h9"/>',
+ atom:'<circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"/>',
+ flask:'<path d="M10 3h4M10.5 3v5.2L5.6 17a2 2 0 0 0 1.8 3h9.2a2 2 0 0 0 1.8-3L13.5 8.2V3"/><path d="M8 14h8"/>',
+ leaf:'<path d="M5 19C5 10 11 4.5 20 4c.5 9-5 15-14 15"/><path d="M5 19c3-6 7-9.5 11-11.5"/>',
+ book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 18V4.5M19 18H6.7"/>',
+ code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',
+ chart:'<path d="M4 20V6M4 20h16"/><path d="M8 16v-5M12.5 16V8M17 16v-8"/>',
+ brief:'<rect x="3.5" y="8" width="17" height="11" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3.5 13h17"/>',
+ calc:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01"/>',
+ globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/>',
+ dice:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/>',
+ folder:'<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
+ hand:'<path d="M12 20.5c-4.5-1.8-7-5.2-7-9.5V6l7-2.5L19 6v5c0 4.3-2.5 7.7-7 9.5z"/><path d="M8.8 11.8l2.2 2.2 4.2-4.5"/>'
+};
+function icon(name,color,size){
+  return '<svg viewBox="0 0 24 24" width="'+(size||20)+'" height="'+(size||20)+'" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';
+}
+
+/* ---------------- tray logic ---------------- */
+function makeItem(subjectCode,year,seasonId,paperCode,q,qEnd,label,granularity){
+  return {key:[subjectCode,year,seasonId,paperCode,label].join("|"),
+          subjectCode:subjectCode,year:year,seasonId:seasonId,paperCode:paperCode,
+          q:q,qEnd:qEnd||q,label:label,granularity:granularity};
+}
+function trayIndex(key){
+  for(var i=0;i<state.tray.length;i++) if(state.tray[i].key===key) return i;
+  return -1;
+}
+function conflicts(item){
+  return state.tray.some(function(x){
+    if(x.key===item.key) return false;
+    if(x.subjectCode!==item.subjectCode||x.year!==item.year||x.seasonId!==item.seasonId||x.paperCode!==item.paperCode) return false;
+    var overlap = item.q<=x.qEnd && x.q<=item.qEnd;
+    if(!overlap) return false;
+    /* whole/range swallow parts; a part swallows its sub-parts */
+    if(item.granularity==="whole"||item.granularity==="range") return true;
+    if(x.granularity==="whole"||x.granularity==="range") return true;
+    if(item.granularity==="part"&&x.granularity==="sub"&&x.label.indexOf(item.label+".")===0) return true;
+    if(item.granularity==="sub"&&x.granularity==="part"&&item.label.indexOf(x.label+".")===0) return true;
+    return false;
+  });
+}
+function toggleItem(item){
+  var i=trayIndex(item.key);
+  if(i>=0){ state.tray.splice(i,1); toast(t("removed")+" — "+item.label); render(); return; }
+  if(conflicts(item)){ toast(t("overlap")+" ("+item.label+")"); return; }
+  state.tray.push(item);
+  toast(t("added")+" — "+item.label+"  (#"+state.tray.length+")");
+  render();
+}
+function sourceLabel(item){
+  var s=subjectByCode(item.subjectCode), se=seasonById(item.seasonId);
+  return subjName(s)+" "+item.subjectCode+" · "+item.year+" "+seasonShort(se)+" ("+se.tag+") · Paper "+item.paperCode;
+}
+function itemsInCurrentPaper(){
+  return state.tray.filter(function(i){
+    return i.subjectCode===state.subject.code&&i.year===state.year&&
+           i.seasonId===state.season.id&&i.paperCode===state.paper.code;
+  });
+}
+
+/* ---------------- navigation ---------------- */
+function maxStep(){
+  if(!state.subject) return 1;
+  if(!state.year) return 2;
+  if(!state.season) return 3;
+  if(!state.paper) return 4;
+  return 5;
+}
+function go(step){
+  state.mode="manual"; state.step=step; state.finished=false;
+  state.partPick=null; state.rangeStart=null;
+  if(step===4) startPaperCheck();
+  render();
+  var host=document.getElementById("panelHost");
+  if(host) host.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function startPaperCheck(){
+  var key=state.subject.code+"|"+state.year+"|"+state.season.id;
+  if(state.checkingPapersFor===key && state.papersReady) return;
+  state.checkingPapersFor=key; state.papersReady=false;
+  setTimeout(function(){
+    if(state.checkingPapersFor===key){ state.papersReady=true; if(state.step===4&&state.mode==="manual") render(); }
+  },850);
+}
+function pickSubject(code){
+  if(!state.subject || state.subject.code!==code){
+    state.subject=subjectByCode(code); state.year=null; state.season=null; state.paper=null;
+    state.checkingPapersFor=null;
+  }
+  go(2);
+}
+function pickYear(y){
+  if(state.year!==y){ state.year=y; state.season=null; state.paper=null; state.checkingPapersFor=null; }
+  go(3);
+}
+function pickSeason(id){
+  if(!seasonAvailable(state.subject,state.year,id)) return;
+  if(!state.season || state.season.id!==id){ state.season=seasonById(id); state.paper=null; state.checkingPapersFor=null; }
+  go(4);
+}
+function pickPaper(code){
+  state.paper=papersFor(state.subject,state.year,state.season.id)
+    .filter(function(x){return x.code===code;})[0];
+  go(5);
+}
+function resetAll(){
+  state.tray=[]; state.subject=null; state.year=null; state.season=null; state.paper=null;
+  state.answers=null; state.examTitle=""; state.finished=false;
+  state.partPick=null; state.rangeStart=null; state.checkingPapersFor=null;
+  state.random.done=false;
+  go(1);
+}
+
+/* ---------------- chrome ---------------- */
+function renderChrome(){
+  document.documentElement.lang=state.lang;
+  document.documentElement.dir=isAr()?"rtl":"ltr";
+  document.getElementById("brandTitle").textContent=t("brand");
+  document.getElementById("brandSub").textContent=t("brandSub");
+  document.getElementById("quitBtn").textContent=t("quit");
+  document.getElementById("langAr").classList.toggle("on",isAr());
+  document.getElementById("langEn").classList.toggle("on",!isAr());
+  document.getElementById("trayCountLbl").textContent=t("trayLbl");
+  document.getElementById("trayCountN").textContent=state.tray.length;
+  document.getElementById("heroTitle").innerHTML=t("heroTitle");
+  document.getElementById("heroSub").textContent=t("heroSub");
+  document.getElementById("heroStats").innerHTML=
+    '<div class="stat"><b>'+CATALOG.length+'</b><span>'+t("statSubjects")+'</span></div>'+
+    '<div class="stat"><b>'+YEARS.length+'</b><span>'+t("statYears")+'</span></div>'+
+    '<div class="stat"><b>3</b><span>'+t("statSeasons")+'</span></div>';
+  document.getElementById("footNote").textContent=t("foot");
+
+  var modes=[["manual","hand",t("modeManual"),t("modeManualS")],
+             ["random","dice",t("modeRandom"),t("modeRandomS")],
+             ["cache","folder",t("modeCache"),t("modeCacheS")]];
+  var mt=document.getElementById("modeTabs");
+  mt.innerHTML=modes.map(function(m){
+    return '<button type="button" role="tab" data-mode="'+m[0]+'" class="'+(state.mode===m[0]?"on":"")+'" aria-selected="'+(state.mode===m[0])+'">'+
+      icon(m[1],"currentColor",16)+'<span>'+esc(m[2])+'<small>'+esc(m[3])+'</small></span></button>';
+  }).join("");
+  Array.prototype.forEach.call(mt.querySelectorAll("[data-mode]"),function(b){
+    b.addEventListener("click",function(){
+      state.mode=b.getAttribute("data-mode"); state.finished=false; render();
+      document.getElementById("panelHost").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+
+  var st=document.getElementById("stepper");
+  if(state.mode!=="manual"){ st.style.display="none"; st.innerHTML=""; return; }
+  st.style.display="";
+  var steps=t("steps"), max=maxStep(), html="";
+  steps.forEach(function(label,i){
+    var n=i+1;
+    var cls=state.finished||n<state.step?"done":(n===state.step?"now":"");
+    var reachable=n<=max||(n===6&&state.tray.length>0);
+    html+='<button type="button" class="step '+cls+'" data-step="'+n+'" '+(reachable?"":"disabled")+'>'+
+      '<span class="dot">'+((state.finished||n<state.step)?"✓":n)+'</span>'+esc(label)+'</button>';
+  });
+  st.innerHTML=html;
+  Array.prototype.forEach.call(st.querySelectorAll(".step"),function(b){
+    b.addEventListener("click",function(){ go(parseInt(b.getAttribute("data-step"),10)); });
+  });
+}
+
+function crumbHtml(){
+  var parts=[];
+  if(state.subject) parts.push({step:1,k:t("steps")[0],v:subjName(state.subject)+" · "+state.subject.code});
+  if(state.year) parts.push({step:2,k:t("steps")[1],v:String(state.year)});
+  if(state.season) parts.push({step:3,k:t("steps")[2],v:seasonName(state.season)+" ("+state.season.tag+")"});
+  if(state.paper) parts.push({step:4,k:t("steps")[3],v:"Paper "+state.paper.code});
+  if(!parts.length) return "";
+  return '<div class="crumb">'+parts.map(function(p){
+    return '<button type="button" data-crumb="'+p.step+'"><span class="k">'+esc(p.k)+':</span> '+esc(p.v)+'</button>';
+  }).join("")+'</div>';
+}
+function bindCrumbs(host){
+  Array.prototype.forEach.call(host.querySelectorAll("[data-crumb]"),function(b){
+    b.addEventListener("click",function(){ go(parseInt(b.getAttribute("data-crumb"),10)); });
+  });
+}
+function headHtml(title,sub){
+  return '<div class="panel-head"><div><h3>'+esc(title)+'</h3><p class="sub">'+esc(sub)+'</p></div></div>';
+}
+function navHtml(backStep,nextLabel,nextAction,nextDisabled,hint){
+  return '<div class="navrow">'+
+    (backStep?'<button type="button" class="btn" data-back="'+backStep+'">'+(isAr()?"→":"←")+" "+t("back")+'</button>':"")+
+    '<span class="spacer"></span>'+
+    (hint?'<span class="hint">'+esc(hint)+'</span>':"")+
+    (nextLabel?'<button type="button" class="btn primary" data-next="'+nextAction+'" '+(nextDisabled?"disabled":"")+'>'+esc(nextLabel)+" "+(isAr()?"←":"→")+'</button>':"")+
+  '</div>';
+}
+function bindNav(host){
+  Array.prototype.forEach.call(host.querySelectorAll("[data-back]"),function(b){
+    b.addEventListener("click",function(){ go(parseInt(b.getAttribute("data-back"),10)); });
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-next]"),function(b){
+    b.addEventListener("click",function(){
+      var a=b.getAttribute("data-next");
+      if(a==="review") go(6);
+      else if(a==="answers") openAnswersModal();
+      else go(parseInt(a,10));
+    });
+  });
+}
+
+/* ---------------- manual steps ---------------- */
+function stepSubjects(host){
+  var q=state.search.trim().toLowerCase();
+  var list=CATALOG.filter(function(s){
+    if(state.catFilter!=="all"&&s.cat!==state.catFilter) return false;
+    if(!q) return true;
+    return s.en.toLowerCase().indexOf(q)>=0||s.ar.indexOf(q)>=0||s.code.indexOf(q)>=0;
+  });
+  var cats=t("cats");
+  var html='<section class="panel">'+headHtml(t("s1t"),t("s1s"))+
+    '<div class="tools"><label class="search">'+icon("book","var(--muted)",16)+
+      '<input id="subjSearch" type="search" placeholder="'+esc(t("searchPh"))+'" value="'+esc(state.search)+'"></label>'+
+    '<div class="filters">'+Object.keys(cats).map(function(c){
+        return '<button type="button" data-cat="'+c+'" class="'+(state.catFilter===c?"on":"")+'">'+esc(cats[c])+'</button>';
+      }).join("")+'</div></div>';
+  if(!list.length){
+    html+='<div class="empty">'+esc(t("noSubjects"))+'</div>';
+  }else{
+    html+='<div class="grid subjects">'+list.map(function(s){
+      var sel=state.subject&&state.subject.code===s.code;
+      var np=papersFor(s,CURRENT_YEAR,"mj").length;
+      return '<button type="button" class="card'+(sel?" sel":"")+'" data-subject="'+s.code+'">'+
+        '<span class="check">✓</span>'+
+        '<span class="subj-icon" style="background:'+s.hue+'1f">'+icon(s.icon,s.hue,20)+'</span>'+
+        '<h4>'+esc(subjName(s))+'</h4><div class="en-name">'+esc(subjAlt(s))+'</div>'+
+        '<div class="chiprow"><span class="chip code ltr">'+s.code+'</span>'+
+        '<span class="chip level">IGCSE</span>'+
+        '<span class="chip">'+np+" "+t("papersWord")+'</span></div></button>';
+    }).join("")+'</div>';
+  }
+  html+='</section>';
+  host.innerHTML=html;
+  var inp=document.getElementById("subjSearch");
+  inp.addEventListener("input",function(){
+    state.search=inp.value;
+    var pos=inp.selectionStart;
+    stepSubjects(host);
+    var n=document.getElementById("subjSearch");
+    n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){}
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-cat]"),function(b){
+    b.addEventListener("click",function(){ state.catFilter=b.getAttribute("data-cat"); render(); });
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-subject]"),function(b){
+    b.addEventListener("click",function(){ pickSubject(b.getAttribute("data-subject")); });
+  });
+}
+
+function stepYears(host){
+  var html='<section class="panel">'+crumbHtml()+headHtml(t("s2t"),t("s2s"))+
+    '<div class="grid years">'+YEARS.map(function(y){
+      var sel=state.year===y;
+      var picked=state.tray.filter(function(i){return i.year===y;}).length;
+      return '<button type="button" class="card year-card'+(sel?" sel":"")+'" data-year="'+y+'">'+
+        '<span class="check">✓</span><b class="serif">'+y+'</b>'+
+        '<span>'+(picked?picked+" "+t("questions"):"M/J · O/N · F/M")+'</span></button>';
+    }).join("")+'</div>'+navHtml(1,null,null)+'</section>';
+  host.innerHTML=html; bindCrumbs(host); bindNav(host);
+  Array.prototype.forEach.call(host.querySelectorAll("[data-year]"),function(b){
+    b.addEventListener("click",function(){ pickYear(parseInt(b.getAttribute("data-year"),10)); });
+  });
+}
+
+function stepSeasons(host){
+  var html='<section class="panel">'+crumbHtml()+headHtml(t("s3t"),t("s3s"))+
+    '<div class="grid seasons">'+SEASONS.map(function(se){
+      var ok=seasonAvailable(state.subject,state.year,se.id);
+      var sel=state.season&&state.season.id===se.id;
+      var months="";
+      for(var m=0;m<12;m++) months+='<i class="'+(se.months.indexOf(m)>=0?"on":"")+'"></i>';
+      var np=ok?papersFor(state.subject,state.year,se.id).length:0;
+      return '<button type="button" class="card season-card'+(sel?" sel":"")+'" data-season="'+se.id+'" '+(ok?"":"disabled")+'>'+
+        '<span class="check">✓</span><div class="months" aria-hidden="true">'+months+'</div>'+
+        '<h4>'+esc(seasonName(se))+' <span class="ltr" style="color:var(--muted);font-size:15px">'+se.tag+'</span></h4>'+
+        '<div class="en-name">'+esc(isAr()?se.en:se.ar)+" · "+state.year+" · "+esc(subjName(state.subject))+" "+state.subject.code+'</div>'+
+        (se.id==="fm"&&ok?'<div class="chiprow"><span class="chip">'+esc(t("fmNote"))+'</span></div>':"")+
+        '<span class="avail '+(ok?"yes":"no")+'">'+(ok?"✓ "+t("available")+" · "+np+" "+t("papersWord"):"✕ "+t("fmMissing"))+'</span>'+
+      '</button>';
+    }).join("")+'</div>'+navHtml(2,null,null)+'</section>';
+  host.innerHTML=html; bindCrumbs(host); bindNav(host);
+  Array.prototype.forEach.call(host.querySelectorAll("[data-season]"),function(b){
+    b.addEventListener("click",function(){ pickSeason(b.getAttribute("data-season")); });
+  });
+}
+
+function stepPapers(host){
+  if(!state.papersReady){
+    host.innerHTML='<section class="panel">'+crumbHtml()+headHtml(t("s4t"),t("s4s"))+
+      '<div class="checking"><span class="spinner" aria-hidden="true"></span><span>'+esc(t("checkingPapers"))+'</span></div>'+
+      '<div class="skel-grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'+
+      navHtml(3,null,null)+'</section>';
+    bindCrumbs(host); bindNav(host);
+    return;
+  }
+  var papers=papersFor(state.subject,state.year,state.season.id);
+  var html='<section class="panel">'+crumbHtml()+headHtml(t("s4t"),t("s4s"))+
+    '<div class="grid papers">'+papers.map(function(p){
+      var sel=state.paper&&state.paper.code===p.code;
+      var picked=state.tray.filter(function(i){
+        return i.subjectCode===state.subject.code&&i.year===state.year&&i.seasonId===state.season.id&&i.paperCode===p.code;
+      }).length;
+      var kindCls=p.kind==="practical"||p.kind==="oral"?"kind-practical":p.kind==="alt"?"kind-alt":"level";
+      return '<button type="button" class="card paper-card'+(sel?" sel":"")+'" data-paper="'+p.code+'">'+
+        '<span class="check">✓</span>'+
+        '<h4 class="ltr" style="text-align:start">Paper '+p.code+'</h4>'+
+        '<div class="ptype">'+esc(isAr()?p.typeAr:p.typeEn)+'</div>'+
+        '<div class="chiprow"><span class="chip '+kindCls+'">'+esc(kindLabel(p.kind))+'</span>'+
+        '<span class="chip">'+t("component")+" "+p.comp+'</span>'+
+        '<span class="chip">'+t("variant")+" "+p.variant+'</span></div>'+
+        '<div class="paper-meta">'+
+          '<div><b>'+p.q+'</b><span>'+t("questions")+'</span></div>'+
+          '<div><b>'+p.marks+'</b><span>'+t("marks")+'</span></div>'+
+          '<div><b>'+p.mins+'</b><span>'+t("minutes")+'</span></div>'+
+          (picked?'<div><b style="color:var(--teal)">'+picked+'</b><span>'+t("trayLbl")+'</span></div>':"")+
+        '</div>'+
+        '<span class="filecode ltr">'+fileCode(state.subject,state.year,state.season,p.code,"qp")+'</span>'+
+      '</button>';
+    }).join("")+'</div>'+
+    '<p class="note">'+esc(t("checkingNote"))+'</p>'+
+    navHtml(3,null,null)+'</section>';
+  host.innerHTML=html; bindCrumbs(host); bindNav(host);
+  Array.prototype.forEach.call(host.querySelectorAll("[data-paper]"),function(b){
+    b.addEventListener("click",function(){ pickPaper(b.getAttribute("data-paper")); });
+  });
+}
+
+/* ---------------- questions step ---------------- */
+var PARTS=["a","b","c","d","e"];
+var SUBS=["i","ii","iii","iv"];
+function currentItem(q,qEnd,label,granularity){
+  return makeItem(state.subject.code,state.year,state.season.id,state.paper.code,q,qEnd,label,granularity);
+}
+function stepQuestions(host){
+  var p=state.paper, here=itemsInCurrentPaper();
+  var modes=[["whole",t("qmWhole"),t("qmWholeS")],["part",t("qmPart"),t("qmPartS")],
+             ["sub",t("qmSub"),t("qmSubS")],["range",t("qmRange"),t("qmRangeS")]];
+  var qs="";
+  for(var q=1;q<=p.q;q++){
+    var wholeIdx=-1,partial=false;
+    here.forEach(function(i,idx){
+      var globalIdx=state.tray.indexOf(i);
+      if(i.q<=q&&q<=i.qEnd){
+        if(i.granularity==="whole"||i.granularity==="range") wholeIdx=globalIdx;
+        else partial=true;
+      }
+    });
+    var cls=wholeIdx>=0?"sel":partial?"partial":"";
+    if(state.rangeStart===q) cls="range-start";
+    qs+='<button type="button" class="qbtn '+cls+'" data-q="'+q+'" aria-pressed="'+(wholeIdx>=0||partial)+'">'+
+      (wholeIdx>=0?'<span class="ord">'+(wholeIdx+1)+'</span>':"")+
+      "Q"+q+'<small>'+t("question")+" "+q+'</small></button>';
+  }
+
+  var picker="";
+  if((state.qMode==="part"||state.qMode==="sub")&&state.partPick){
+    var pq=state.partPick.q;
+    picker='<div class="part-picker"><h4>'+esc(t("partPickT"))+" Q"+pq+'</h4>'+
+      '<p>'+esc(state.qMode==="part"?t("partPickS"):t("subPickS"))+'</p>'+
+      '<div class="part-row"><span class="lbl">'+esc(t("partLbl"))+':</span>'+
+      PARTS.map(function(part){
+        var label="Q"+pq+part;
+        var sel=state.qMode==="part"&&trayIndex(currentItem(pq,pq,label,"part").key)>=0;
+        var active=state.qMode==="sub"&&state.partPick.part===part;
+        return '<button type="button" class="part-btn ltr'+(sel?" sel":"")+(active?" active":"")+'" data-part="'+part+'">'+pq+part+'</button>';
+      }).join("")+'</div>';
+    if(state.qMode==="sub"&&state.partPick.part){
+      picker+='<div class="part-row" style="margin-top:14px"><span class="lbl">'+esc(t("subLbl"))+':</span>'+
+        SUBS.map(function(sub){
+          var label="Q"+pq+state.partPick.part+"."+sub;
+          var sel=trayIndex(currentItem(pq,pq,label,"sub").key)>=0;
+          return '<button type="button" class="part-btn ltr'+(sel?" sel":"")+'" data-sub="'+sub+'">'+pq+state.partPick.part+"."+sub+'</button>';
+        }).join("")+'</div>';
+    }
+    picker+='</div>';
+  }
+  if(state.qMode==="range"){
+    picker='<div class="part-picker"><h4>'+esc(t("qmRange"))+'</h4><p>'+
+      esc(state.rangeStart?t("rangePicked")+" ("+t("rangeStart")+": Q"+state.rangeStart+")":t("rangeHint"))+'</p></div>';
+  }
+
+  var quick="";
+  if(state.tray.length>0){
+    quick='<div class="quick"><h4>'+esc(t("quickT"))+'</h4><p>'+esc(t("quickS"))+'</p>'+
+      '<div class="quick-grid">'+
+        quickBtn("samePaper","book",t("qSamePaper"),t("qSamePaperS"))+
+        quickBtn("sameSeason","globe",t("qSameSeason"),t("qSameSeasonS"))+
+        quickBtn("otherSeason","chart",t("qOtherSeason"),t("qOtherSeasonS"))+
+        quickBtn("otherYear","calc",t("qOtherYear"),t("qOtherYearS"))+
+      '</div></div>';
+  }
+
+  var html='<section class="panel">'+crumbHtml()+headHtml(t("s5t"),t("s5s"))+
+    '<div class="q-summary"><div><div class="big serif">'+p.q+'</div><div class="lbl">'+esc(t("totalInPaper"))+'</div></div>'+
+    '<div class="src"><b class="ltr">Paper '+p.code+'</b> · '+esc(isAr()?p.typeAr:p.typeEn)+" · "+esc(kindLabel(p.kind))+'<br>'+
+      esc(subjName(state.subject))+" "+state.subject.code+" · "+state.year+" · "+esc(seasonName(state.season))+" ("+state.season.tag+")"+
+      '<br><span class="ltr" style="opacity:.8;font-size:12.5px">'+fileCode(state.subject,state.year,state.season,p.code,"qp")+'</span></div></div>'+
+    '<div class="qmodes">'+modes.map(function(m){
+      return '<button type="button" data-qmode="'+m[0]+'" class="'+(state.qMode===m[0]?"on":"")+'" aria-pressed="'+(state.qMode===m[0])+'">'+
+        esc(m[1])+'<small class="ltr">'+esc(m[2])+'</small></button>';
+    }).join("")+'</div>'+
+    '<div class="qgrid">'+qs+'</div>'+
+    '<div class="legend"><span><i></i>'+esc(t("legendFree"))+'</span>'+
+    '<span><i class="s"></i>'+esc(t("legendSel"))+'</span>'+
+    '<span><i class="p"></i>'+esc(t("legendPartial"))+'</span></div>'+
+    picker+quick+
+    navHtml(4,t("finishReview"),"review",state.tray.length===0,state.tray.length===0?t("needOne"):"")+
+  '</section>';
+  host.innerHTML=html; bindCrumbs(host); bindNav(host);
+
+  Array.prototype.forEach.call(host.querySelectorAll("[data-qmode]"),function(b){
+    b.addEventListener("click",function(){
+      state.qMode=b.getAttribute("data-qmode");
+      state.partPick=null; state.rangeStart=null; render();
+    });
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-q]"),function(b){
+    b.addEventListener("click",function(){
+      var q=parseInt(b.getAttribute("data-q"),10);
+      if(state.qMode==="whole"){
+        toggleItem(currentItem(q,q,"Q"+q,"whole"));
+      }else if(state.qMode==="part"||state.qMode==="sub"){
+        state.partPick={q:q,part:state.qMode==="sub"&&state.partPick&&state.partPick.q===q?state.partPick.part:null};
+        render();
+        var pp=host.querySelector(".part-picker");
+        if(pp) pp.scrollIntoView({behavior:"smooth",block:"center"});
+      }else if(state.qMode==="range"){
+        if(state.rangeStart===null){ state.rangeStart=q; render(); }
+        else if(state.rangeStart===q){ state.rangeStart=null; render(); }
+        else{
+          var a=Math.min(state.rangeStart,q),z=Math.max(state.rangeStart,q);
+          state.rangeStart=null;
+          toggleItem(currentItem(a,z,"Q"+a+"–Q"+z,"range"));
+        }
+      }
+    });
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-part]"),function(b){
+    b.addEventListener("click",function(){
+      var part=b.getAttribute("data-part"), pq2=state.partPick.q;
+      if(state.qMode==="part") toggleItem(currentItem(pq2,pq2,"Q"+pq2+part,"part"));
+      else{ state.partPick.part=part; render(); }
+    });
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-sub]"),function(b){
+    b.addEventListener("click",function(){
+      var pq2=state.partPick.q;
+      toggleItem(currentItem(pq2,pq2,"Q"+pq2+state.partPick.part+"."+b.getAttribute("data-sub"),"sub"));
+    });
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-quick]"),function(b){
+    b.addEventListener("click",function(){
+      var a=b.getAttribute("data-quick");
+      if(a==="samePaper"){
+        var g=host.querySelector(".qgrid");
+        if(g) g.scrollIntoView({behavior:"smooth",block:"center"});
+      }
+      else if(a==="sameSeason") go(4);
+      else if(a==="otherSeason") go(3);
+      else if(a==="otherYear") go(2);
+    });
+  });
+}
+function quickBtn(action,ic,label,sub){
+  return '<button type="button" data-quick="'+action+'"><span class="qi">'+icon(ic,"currentColor",16)+'</span>'+
+    '<span>'+esc(label)+'<small>'+esc(sub)+'</small></span></button>';
+}
+
+/* ---------------- review + final ---------------- */
+function stepReview(host){
+  if(!state.tray.length){ go(1); return; }
+  var papers={},seasons={},years={};
+  state.tray.forEach(function(i){
+    papers[i.subjectCode+i.year+i.seasonId+i.paperCode]=1;
+    seasons[i.year+i.seasonId]=1; years[i.year]=1;
+  });
+  var html='<section class="panel">'+headHtml(t("s6t"),t("s6s"))+
+    '<label style="display:block;font-weight:700;margin-bottom:9px" for="examTitle">'+esc(t("titleLbl"))+'</label>'+
+    '<input class="title-input" id="examTitle" type="text" placeholder="'+esc(t("titlePh"))+'" value="'+esc(state.examTitle)+'">'+
+    '<div class="rev-list">'+state.tray.map(function(item,i){
+      var s=subjectByCode(item.subjectCode),se=seasonById(item.seasonId);
+      var p=papersFor(s,item.year,item.seasonId).filter(function(x){return x.code===item.paperCode;})[0];
+      return '<div class="rev-item"><span class="ord">'+(i+1)+'</span>'+
+        '<div class="main"><b class="ltr">'+esc(item.label)+'</b> — '+esc(sourceLabel(item))+
+        '<div>'+(p?esc(isAr()?p.typeAr:p.typeEn)+" · "+esc(kindLabel(p.kind))+" · ":"")+
+        '<span class="ltr">'+fileCode(s,item.year,se,item.paperCode,"qp")+'</span></div></div>'+
+        '<div class="acts">'+
+          '<button type="button" class="icon-btn" data-move="-1" data-i="'+i+'" '+(i===0?"disabled":"")+' aria-label="'+t("moveUp")+'" title="'+t("moveUp")+'">↑</button>'+
+          '<button type="button" class="icon-btn" data-move="1" data-i="'+i+'" '+(i===state.tray.length-1?"disabled":"")+' aria-label="'+t("moveDown")+'" title="'+t("moveDown")+'">↓</button>'+
+          '<button type="button" class="icon-btn del" data-del="'+i+'" aria-label="'+t("del")+'" title="'+t("del")+'">✕</button>'+
+        '</div></div>';
+    }).join("")+'</div>'+
+    '<div class="breakdown">'+
+      '<span class="b"><b>'+state.tray.length+'</b>'+esc(t("totalQ"))+'</span>'+
+      '<span class="b"><b>'+Object.keys(papers).length+'</b>'+esc(t("fromPapers"))+'</span>'+
+      '<span class="b"><b>'+Object.keys(seasons).length+'</b>'+esc(t("fromSeasons"))+'</span>'+
+      '<span class="b"><b>'+Object.keys(years).length+'</b>'+esc(t("fromYears"))+'</span>'+
+    '</div>'+
+    '<div class="navrow"><button type="button" class="btn" data-addmore="1">＋ '+esc(t("addMore"))+'</button>'+
+    '<span class="spacer"></span>'+
+    '<button type="button" class="btn primary" data-next="answers">'+esc(t("next"))+" "+(isAr()?"←":"→")+'</button></div>'+
+  '</section>';
+  host.innerHTML=html; bindNav(host);
+  document.getElementById("examTitle").addEventListener("input",function(e){ state.examTitle=e.target.value; });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-move]"),function(b){
+    b.addEventListener("click",function(){
+      var i=parseInt(b.getAttribute("data-i"),10),d=parseInt(b.getAttribute("data-move"),10);
+      var tmp=state.tray[i]; state.tray[i]=state.tray[i+d]; state.tray[i+d]=tmp; render();
+    });
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-del]"),function(b){
+    b.addEventListener("click",function(){
+      state.tray.splice(parseInt(b.getAttribute("data-del"),10),1);
+      if(!state.tray.length) go(maxStep()); else render();
+    });
+  });
+  host.querySelector("[data-addmore]").addEventListener("click",function(){ go(state.paper?5:maxStep()); });
+}
+
+var finalUrls=[];
+function blobUrl(blob){ var u=URL.createObjectURL(blob); finalUrls.push(u); return u; }
+function examFileBase(){
+  var slug=(state.examTitle||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+  return slug||"cambridge-exam";
+}
+function stepFinal(host){
+  finalUrls.forEach(function(u){ try{URL.revokeObjectURL(u);}catch(e){} });
+  finalUrls=[];
+  var ansLbl=state.answers==="yes"?t("withAnswers"):state.answers==="separate"?t("separateAnswers"):t("noAnswers");
+  var base=examFileBase();
+  var pdfCards='<div class="pdf-row">';
+  if(state.answers==="yes"){
+    pdfCards+='<a class="pdf-card" id="dlPdfBoth" download="'+base+'-questions-and-answers.pdf" href="#">'+
+      '<span class="fic">PDF</span><span><b>'+esc(t("pdfBoth"))+'</b><span>'+
+      state.tray.length+" "+esc(t("totalQ"))+" · "+esc(ansLbl)+" · "+esc(t("pdfVerified"))+'</span></span>'+
+      '<span class="dl-cta">'+esc(t("dlPdf"))+'</span></a>';
+  }else{
+    pdfCards+='<a class="pdf-card" id="dlPdfQ" download="'+base+'-questions.pdf" href="#">'+
+      '<span class="fic">PDF</span><span><b>'+esc(t("pdfQuestions"))+'</b><span>'+
+      state.tray.length+" "+esc(t("totalQ"))+" · "+esc(t("pdfVerified"))+'</span></span>'+
+      '<span class="dl-cta">'+esc(t("dlPdf"))+'</span></a>';
+    if(state.answers==="separate"){
+      pdfCards+='<a class="pdf-card ms" id="dlPdfMs" download="'+base+'-mark-scheme.pdf" href="#">'+
+        '<span class="fic">PDF</span><span><b>'+esc(t("pdfMs"))+'</b><span>'+
+        esc(ansLbl)+" · "+esc(t("pdfVerified"))+'</span></span>'+
+        '<span class="dl-cta">'+esc(t("dlPdf"))+'</span></a>';
+    }
+  }
+  pdfCards+='</div><p class="dl-note">'+esc(t("dlNote"))+'</p>';
+  var html='<section class="panel"><div class="final-hero">'+
+    '<div class="seal">'+icon("hand","var(--teal)",30)+'</div>'+
+    '<h3>'+esc(state.examTitle.trim()||t("examTitleDefault"))+'</h3>'+
+    '<p>'+esc(t("finalT"))+" — "+state.tray.length+" "+esc(t("totalQ"))+" · "+esc(ansLbl)+'<br>'+esc(t("finalS"))+'</p></div>'+
+    pdfCards+
+    '<div class="summary-box">'+esc(summaryText())+'</div>'+
+    '<div class="navrow" style="justify-content:center">'+
+      '<a class="btn navy" id="dlJson" download="'+base+'.json" href="#">⬇ '+esc(t("dlJson"))+'</a>'+
+      '<a class="btn" id="dlTxt" download="'+base+'.txt" href="#">⬇ '+esc(t("dlTxt"))+'</a>'+
+      '<button type="button" class="btn" id="copyBtn">'+esc(t("copy"))+'</button>'+
+    '</div>'+
+    '<div class="navrow" style="justify-content:center;margin-top:14px">'+
+      '<button type="button" class="btn ghost" id="editBtn">'+esc(t("editSel"))+'</button>'+
+      '<button type="button" class="btn ghost" id="newBtn">'+esc(t("newExam"))+'</button>'+
+    '</div></section>';
+  host.innerHTML=html;
+  /* Build the real files now, so every download is a plain link the
+     browser/webview can save on a direct tap (no scripted click). */
+  try{
+    var both=document.getElementById("dlPdfBoth");
+    if(both) both.href=blobUrl(examPdfBlob("both"));
+    var q=document.getElementById("dlPdfQ");
+    if(q) q.href=blobUrl(examPdfBlob("qp"));
+    var ms=document.getElementById("dlPdfMs");
+    if(ms) ms.href=blobUrl(examPdfBlob("ms"));
+  }catch(e){ /* summary + JSON/TXT below still work */ }
+  document.getElementById("dlJson").href=blobUrl(new Blob([JSON.stringify(manifest(),null,2)],{type:"application/json;charset=utf-8"}));
+  document.getElementById("dlTxt").href=blobUrl(new Blob(["\ufeff"+summaryText()],{type:"text/plain;charset=utf-8"}));
+  Array.prototype.forEach.call(host.querySelectorAll("a[download]"),function(a){
+    a.addEventListener("click",function(){ toast(t("dlStarted")); });
+  });
+  document.getElementById("copyBtn").addEventListener("click",function(){
+    var txt=summaryText();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){toast(t("copied"));},function(){fallbackCopy(txt);});
+    }else fallbackCopy(txt);
+  });
+  document.getElementById("editBtn").addEventListener("click",function(){ state.finished=false; go(6); });
+  document.getElementById("newBtn").addEventListener("click",resetAll);
+}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");
+  ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast(t("copied")); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* -------- final PDF, generated in the browser --------
+   Pages are drawn on canvas (so Arabic shaping is the browser's own,
+   in Dubai / Naskh) and embedded as JPEGs in a hand-built PDF.
+   Content: the chosen questions in order with each source paper —
+   the Cambridge question text itself comes from the Python programme
+   once linked, and the PDF says so in its footer. */
+var PDF_W=1240, PDF_H=1754;
+function pdfFont(weight,size){
+  return weight+" "+size+'px Dubai,"Sahel Naskh","Noto Naskh Arabic","IBM Plex Sans Arabic","IBM Plex Sans",sans-serif';
+}
+function fitText(ctx,text,maxW){
+  text=String(text);
+  if(ctx.measureText(text).width<=maxW) return text;
+  while(text.length>1&&ctx.measureText(text+"…").width>maxW) text=text.slice(0,-1);
+  return text+"…";
+}
+function examPdfBlob(kind){
+  var sections=kind==="both"?["qp","ms"]:[kind];
+  var pages=[];
+  sections.forEach(function(sec){
+    var first=true, i=0;
+    while(i<state.tray.length||first){
+      var per=first?16:20;
+      pages.push({sec:sec,first:first,rows:state.tray.slice(i,i+per),start:i});
+      i+=per; first=false;
+      if(i>=state.tray.length) break;
+    }
+  });
+  var imgs=pages.map(function(pg,idx){ return drawPdfPage(pg,idx+1,pages.length); });
+  return buildPdf(imgs);
+}
+function drawPdfPage(pg,pageNo,pageCount){
+  var c=document.createElement("canvas"); c.width=PDF_W; c.height=PDF_H;
+  var x=c.getContext("2d");
+  var ar=isAr();
+  x.fillStyle="#ffffff"; x.fillRect(0,0,PDF_W,PDF_H);
+  /* header band */
+  x.fillStyle="#0f2a3d"; x.fillRect(0,0,PDF_W,168);
+  x.fillStyle="#b98a1d"; x.fillRect(0,168,PDF_W,7);
+  x.fillStyle="#ffffff"; x.textAlign="center"; x.textBaseline="middle";
+  x.font=pdfFont(700,46);
+  x.fillText(fitText(x,state.examTitle.trim()||t("examTitleDefault"),PDF_W-160),PDF_W/2,66);
+  x.font=pdfFont(500,30); x.fillStyle="#cfe0ea";
+  var secLbl=pg.sec==="ms"?(ar?"قائمة مصادر نموذج الإجابة":"Mark-scheme sources list")
+                         :(ar?"قائمة الأسئلة المختارة بالترتيب ومصادرها":"Chosen questions in order, with sources");
+  x.fillText(secLbl+"  ·  "+state.tray.length+" "+t("totalQ"),PDF_W/2,124);
+  var y=232;
+  if(pg.first){
+    x.fillStyle="#5b7284"; x.font=pdfFont(500,27);
+    var ans=state.answers==="yes"?(ar?"الإجابات مرفقة":"Answers attached")
+           :state.answers==="separate"?(ar?"الإجابات في PDF منفصل":"Answers in a separate PDF")
+           :(ar?"بدون إجابات":"No answers");
+    var d=new Date();
+    var ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    x.fillText((ar?"تاريخ الإنشاء: ":"Created: ")+ds+"   ·   "+ans,PDF_W/2,y);
+    y+=58;
+  }
+  /* table */
+  var cols=[
+    {x:60,w:64,align:"center",h:"#"},
+    {x:124,w:150,align:"center",h:ar?"السؤال":"Question"},
+    {x:274,w:330,align:"left",h:ar?"المادة":"Subject"},
+    {x:604,w:196,align:"center",h:ar?"السنة والموسم":"Year & season"},
+    {x:800,w:130,align:"center",h:"Paper"},
+    {x:930,w:250,align:"left",h:ar?"كود ملف المصدر":"Source file"}
+  ];
+  x.fillStyle="#16405e";
+  x.beginPath();
+  if(x.roundRect) x.roundRect(60,y,PDF_W-120,58,12); else x.rect(60,y,PDF_W-120,58);
+  x.fill();
+  x.fillStyle="#ffffff"; x.font=pdfFont(700,26);
+  cols.forEach(function(col){
+    x.textAlign=col.align;
+    var tx=col.align==="center"?col.x+col.w/2:col.x+16;
+    x.fillText(fitText(x,col.h,col.w-24),tx,y+30);
+  });
+  y+=58;
+  var rowH=62;
+  pg.rows.forEach(function(item,r){
+    var s=subjectByCode(item.subjectCode), se=seasonById(item.seasonId);
+    if(r%2===0){ x.fillStyle="#f4f8fa"; x.fillRect(60,y,PDF_W-120,rowH); }
+    x.strokeStyle="#d3dee6"; x.lineWidth=1;
+    x.beginPath(); x.moveTo(60,y+rowH); x.lineTo(PDF_W-60,y+rowH); x.stroke();
+    var mid=y+rowH/2+1;
+    x.fillStyle="#a6192e"; x.font=pdfFont(700,30); x.textAlign="center";
+    x.fillText(String(pg.start+r+1),cols[0].x+cols[0].w/2,mid);
+    x.fillStyle="#102a3c"; x.font=pdfFont(700,30);
+    x.fillText(fitText(x,item.label,cols[1].w-16),cols[1].x+cols[1].w/2,mid);
+    x.font=pdfFont(500,27); x.textAlign="left";
+    x.fillText(fitText(x,(ar?s.ar:s.en)+"  "+s.code,cols[2].w-24),cols[2].x+16,mid);
+    x.textAlign="center";
+    x.fillText(item.year+"  "+se.tag,cols[3].x+cols[3].w/2,mid);
+    x.fillText(item.paperCode,cols[4].x+cols[4].w/2,mid);
+    x.textAlign="left"; x.font=pdfFont(500,24); x.fillStyle="#5b7284";
+    x.fillText(fitText(x,fileCode(s,item.year,se,item.paperCode,pg.sec)+".pdf",cols[5].w-20),cols[5].x+14,mid);
+    y+=rowH;
+  });
+  /* footer */
+  x.strokeStyle="#d3dee6"; x.beginPath(); x.moveTo(60,PDF_H-118); x.lineTo(PDF_W-60,PDF_H-118); x.stroke();
+  x.fillStyle="#5b7284"; x.font=pdfFont(400,23); x.textAlign="center";
+  x.fillText(fitText(x,ar?"قائمة الأسئلة المختارة ومصادرها — نص الأسئلة من أوراق كامبردج يُبنى عند ربط برنامج البايثون."
+                        :"Chosen questions with their sources — Cambridge question text is built once the Python programme is linked.",PDF_W-140),PDF_W/2,PDF_H-82);
+  x.font=pdfFont(500,24);
+  x.fillText(pageNo+" / "+pageCount,PDF_W/2,PDF_H-44);
+  return c.toDataURL("image/jpeg",0.92);
+}
+function buildPdf(jpegDataUrls){
+  var chunks=[], pos=0, offsets={};
+  function push(data){
+    var bytes=typeof data==="string"?new TextEncoder().encode(data):data;
+    chunks.push(bytes); pos+=bytes.length;
+  }
+  function obj(n,body){
+    offsets[n]=pos; push(n+" 0 obj\n"); push(body); push("\nendobj\n");
+  }
+  var nPages=jpegDataUrls.length;
+  var kids=jpegDataUrls.map(function(_,i){ return (3+i*3)+" 0 R"; }).join(" ");
+  push("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+kids+"] /Count "+nPages+" >>");
+  jpegDataUrls.forEach(function(url,i){
+    var pageObj=3+i*3, contentObj=4+i*3, imgObj=5+i*3;
+    var b64=url.split(",")[1], bin=atob(b64), img=new Uint8Array(bin.length);
+    for(var j=0;j<bin.length;j++) img[j]=bin.charCodeAt(j);
+    obj(pageObj,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] "+
+      "/Resources << /XObject << /Im"+i+" "+imgObj+" 0 R >> >> /Contents "+contentObj+" 0 R >>");
+    var content="q 595.28 0 0 841.89 0 0 cm /Im"+i+" Do Q";
+    obj(contentObj,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+    offsets[imgObj]=pos;
+    push(imgObj+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+PDF_W+" /Height "+PDF_H+
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+img.length+" >>\nstream\n");
+    push(img); push("\nendstream\nendobj\n");
+  });
+  var xrefPos=pos, total=3+nPages*3;
+  var xref="xref\n0 "+total+"\n0000000000 65535 f \n";
+  for(var n=1;n<total;n++) xref+=String(offsets[n]).padStart(10,"0")+" 00000 n \n";
+  push(xref);
+  push("trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF");
+  return new Blob(chunks,{type:"application/pdf"});
+}
+
+function manifest(){
+  return {
+    title:state.examTitle.trim()||t("examTitleDefault"),
+    createdAt:new Date().toISOString(),
+    includeMarkScheme:state.answers!=="no",
+    markSchemeSeparatePdf:state.answers==="separate",
+    totalPicks:state.tray.length,
+    questions:state.tray.map(function(item,i){
+      var s=subjectByCode(item.subjectCode),se=seasonById(item.seasonId);
+      return {
+        order:i+1,subject:s.en,subjectAr:s.ar,syllabusCode:s.code,level:"IGCSE",
+        year:item.year,season:se.tag,seasonName:se.en,seasonAr:se.ar,
+        paper:item.paperCode,component:parseInt(item.paperCode.charAt(0),10),
+        variant:parseInt(item.paperCode.charAt(1),10),
+        selection:item.label,granularity:item.granularity,
+        question:item.q,questionEnd:item.qEnd,
+        questionPaperFile:fileCode(s,item.year,se,item.paperCode,"qp"),
+        markSchemeFile:fileCode(s,item.year,se,item.paperCode,"ms")
+      };
+    })
+  };
+}
+function summaryText(){
+  var m=manifest();
+  var lines=[m.title,"=".repeat(Math.min(m.title.length,42))];
+  m.questions.forEach(function(q){
+    lines.push(q.order+". "+q.selection+" — "+(isAr()?q.subjectAr:q.subject)+" "+q.syllabusCode+
+      " · "+q.year+" "+q.season+" · Paper "+q.paper+"  ["+q.questionPaperFile+"]");
+  });
+  lines.push("");
+  lines.push((isAr()?"الإجابات: ":"Answers: ")+
+    (state.answers==="yes"?(isAr()?"مرفقة مع الامتحان":"attached with the exam"):
+     state.answers==="separate"?(isAr()?"PDF منفصل لنموذج الإجابة":"separate mark-scheme PDF"):
+     (isAr()?"بدون إجابات":"none")));
+  return lines.join("\n");
+}
+
+/* ---------------- random mode ---------------- */
+function viewRandom(host){
+  var r=state.random;
+  var html='<section class="panel">'+headHtml(t("randT"),t("randS"))+
+    '<div class="field"><span class="flabel">'+esc(t("randSubject"))+'</span><div class="subj-chips">'+
+      CATALOG.map(function(s){
+        return '<button type="button" data-rsubj="'+s.code+'" class="'+(r.subjectCode===s.code?"on":"")+'">'+
+          esc(subjName(s))+' <span class="ltr">'+s.code+'</span></button>';
+      }).join("")+'</div></div>'+
+    '<div class="field"><label for="randCount">'+esc(t("randCount"))+'</label>'+
+      '<div class="range-row"><input type="range" id="randCount" aria-label="'+esc(t("randCount"))+'" min="5" max="40" step="1" value="'+r.count+'">'+
+      '<span class="range-val" id="randCountVal">'+r.count+'</span></div></div>'+
+    '<div class="field"><span class="flabel">'+esc(t("randYears"))+'</span><div class="seg">'+
+      [3,5,10,0].map(function(n){
+        var lbl=n===0?t("allYears"):n+" "+t("yearsWord");
+        return '<button type="button" data-ryears="'+n+'" class="'+(r.yearsBack===n?"on":"")+'">'+esc(lbl)+'</button>';
+      }).join("")+'</div></div>'+
+    '<div class="field"><span class="flabel">'+esc(t("randSeasons"))+'</span><div class="seg">'+
+      SEASONS.map(function(se){
+        return '<button type="button" data-rseason="'+se.id+'" class="toggle'+(r.seasons[se.id]?" on":"")+'" aria-pressed="'+!!r.seasons[se.id]+'">'+
+          esc(seasonName(se))+' <span class="ltr">'+se.tag+'</span></button>';
+      }).join("")+'</div></div>'+
+    '<div class="field"><span class="flabel">'+esc(t("randMode"))+'</span><div class="seg">'+
+      '<button type="button" data-rappend="0" class="'+(!r.append?"on":"")+'">'+esc(t("randReplace"))+'</button>'+
+      '<button type="button" data-rappend="1" class="'+(r.append?"on":"")+'">'+esc(t("randAppend"))+'</button>'+
+    '</div></div>';
+  if(r.working){
+    html+='<div class="checking"><span class="spinner" aria-hidden="true"></span><span>'+esc(t("randWorking"))+'</span></div>';
+  }
+  html+='<div class="navrow"><button type="button" class="btn primary" id="randGo" '+(r.working?"disabled":"")+'>🎲 '+esc(t("randGo"))+'</button>'+
+    (r.done&&state.tray.length?'<button type="button" class="btn teal" id="randReview">'+esc(t("randReview"))+" ("+state.tray.length+")</button>":"")+
+    '</div><p class="note">'+esc(t("checkingNote"))+'</p></section>';
+  host.innerHTML=html;
+
+  Array.prototype.forEach.call(host.querySelectorAll("[data-rsubj]"),function(b){
+    b.addEventListener("click",function(){ r.subjectCode=b.getAttribute("data-rsubj"); r.done=false; render(); });
+  });
+  var slider=document.getElementById("randCount");
+  slider.addEventListener("input",function(){
+    r.count=parseInt(slider.value,10);
+    document.getElementById("randCountVal").textContent=r.count;
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-ryears]"),function(b){
+    b.addEventListener("click",function(){ r.yearsBack=parseInt(b.getAttribute("data-ryears"),10); render(); });
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-rseason]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-rseason");
+      var onCount=Object.keys(r.seasons).filter(function(k){return r.seasons[k];}).length;
+      if(r.seasons[id]&&onCount===1) return;
+      r.seasons[id]=!r.seasons[id]; render();
+    });
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-rappend]"),function(b){
+    b.addEventListener("click",function(){ r.append=b.getAttribute("data-rappend")==="1"; render(); });
+  });
+  document.getElementById("randGo").addEventListener("click",generateRandom);
+  var rv=document.getElementById("randReview");
+  if(rv) rv.addEventListener("click",function(){ go(6); });
+}
+function generateRandom(){
+  var r=state.random;
+  r.working=true; r.done=false; render();
+  setTimeout(function(){
+    var subject=subjectByCode(r.subjectCode);
+    var years=r.yearsBack===0?YEARS:YEARS.slice(0,r.yearsBack);
+    var pool=[];
+    years.forEach(function(year){
+      SEASONS.forEach(function(se){
+        if(!r.seasons[se.id]) return;
+        if(!seasonAvailable(subject,year,se.id)) return;
+        papersFor(subject,year,se.id).forEach(function(p){
+          for(var q=1;q<=p.q;q++){
+            pool.push(makeItem(subject.code,year,se.id,p.code,q,q,"Q"+q,"whole"));
+          }
+        });
+      });
+    });
+    /* shuffle */
+    for(var i=pool.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)),tmp=pool[i]; pool[i]=pool[j]; pool[j]=tmp;
+    }
+    var picked=[],usedPapers={};
+    /* spread across papers first, then fill */
+    pool.forEach(function(item){
+      if(picked.length>=r.count) return;
+      var pk=item.year+item.seasonId+item.paperCode;
+      if(usedPapers[pk]) return;
+      usedPapers[pk]=1; picked.push(item);
+    });
+    pool.forEach(function(item){
+      if(picked.length>=r.count) return;
+      if(picked.indexOf(item)>=0) return;
+      picked.push(item);
+    });
+    if(!r.append) state.tray=[];
+    picked.forEach(function(item){
+      if(trayIndex(item.key)<0&&!conflicts(item)) state.tray.push(item);
+    });
+    state.subject=subject;
+    r.working=false; r.done=true;
+    toast(t("randDone")+" — "+picked.length+" "+t("questions"));
+    render();
+  },900);
+}
+
+/* ---------------- cache mode ---------------- */
+function viewCache(host){
+  var totalMB=state.cache.reduce(function(a,c){return a+c.sizeMB;},0);
+  var pct=Math.min(100,totalMB/500*100);
+  var html='<section class="panel">'+headHtml(t("cacheT"),t("cacheS"))+
+    '<div class="field"><span class="flabel">'+esc(t("cacheUsed"))+': <span class="ltr">'+totalMB.toFixed(2)+' MB</span> / 500 MB · '+
+      state.cache.length+" "+esc(t("cacheFiles"))+'</span>'+
+      '<div class="storage-bar"><i style="width:'+pct+'%"></i></div></div>';
+  if(state.cacheVerifying){
+    html+='<div class="checking"><span class="spinner" aria-hidden="true"></span><span>'+esc(t("cacheVerifying"))+'</span></div>';
+  }
+  if(!state.cache.length){
+    html+='<div class="empty">'+esc(t("cacheEmpty"))+'</div>';
+  }else{
+    html+='<div class="cache-list">'+state.cache.map(function(c,i){
+      var s=subjectByCode(c.subjectCode);
+      return '<div class="cache-item"><span class="fic">PDF</span>'+
+        '<div class="main"><b class="ltr">'+esc(c.file)+'</b>'+
+        '<div>'+esc(subjName(s))+" "+c.subjectCode+" · "+esc(c.kind==="qp"?t("qpFile"):t("msFile"))+
+        ' · <span class="ltr">'+c.sizeMB.toFixed(2)+' MB</span> · '+esc(t("downloadedOn"))+" "+c.when+'</div></div>'+
+        '<span class="verified'+(c.verified?"":" no")+'">'+esc(c.verified?t("verified"):t("notVerified"))+'</span>'+
+        '<button type="button" class="icon-btn del" data-cache-del="'+i+'" aria-label="'+t("del")+'" title="'+t("del")+'">✕</button></div>';
+    }).join("")+'</div>';
+  }
+  html+='<div class="navrow">'+
+    '<button type="button" class="btn teal" id="cacheVerify" '+(state.cacheVerifying||!state.cache.length?"disabled":"")+'>'+esc(t("cacheVerify"))+'</button>'+
+    '<span class="spacer"></span>'+
+    '<button type="button" class="btn" id="cacheClear" '+(state.cache.length?"":"disabled")+'>'+esc(t("cacheClear"))+'</button></div>'+
+    '<p class="note">'+esc(t("cacheNote"))+'</p></section>';
+  host.innerHTML=html;
+  Array.prototype.forEach.call(host.querySelectorAll("[data-cache-del]"),function(b){
+    b.addEventListener("click",function(){
+      state.cache.splice(parseInt(b.getAttribute("data-cache-del"),10),1); render();
+    });
+  });
+  document.getElementById("cacheClear").addEventListener("click",function(){
+    state.cache=[]; render();
+  });
+  document.getElementById("cacheVerify").addEventListener("click",function(){
+    state.cacheVerifying=true; render();
+    setTimeout(function(){
+      state.cache.forEach(function(c){ c.verified=true; });
+      state.cacheVerifying=false;
+      toast(t("cacheVerifiedAll"));
+      render();
+    },1000);
+  });
+}
+
+/* ---------------- tray ---------------- */
+function renderTray(){
+  var tray=document.getElementById("tray");
+  /* On the final screen the download cards are the point — the sticky
+     tray would cover them on a phone, so it steps aside. */
+  tray.style.display=state.finished?"none":"";
+  if(state.finished){ tray.innerHTML=""; return; }
+  var has=state.tray.length>0;
+  tray.className="tray "+(has?"has-items":"slim");
+  if(!has){
+    tray.innerHTML='<div class="tray-head"><h4>'+esc(t("trayT"))+' <span class="n">0</span></h4>'+
+      '<span class="tray-empty">'+esc(t("trayEmpty"))+'</span></div>';
+    return;
+  }
+  var chips=state.tray.map(function(item,i){
+    return '<span class="tchip"><span class="ord">'+(i+1)+'</span>'+
+      '<span><b class="ltr">'+esc(item.label)+'</b> <span class="src">'+esc(sourceLabel(item))+'</span></span>'+
+      '<span class="acts">'+
+      '<button type="button" class="x move" data-traymove="-1" data-i="'+i+'" '+(i===0?"disabled":"")+' aria-label="'+t("moveUp")+'">↑</button>'+
+      '<button type="button" class="x move" data-traymove="1" data-i="'+i+'" '+(i===state.tray.length-1?"disabled":"")+' aria-label="'+t("moveDown")+'">↓</button>'+
+      '<button type="button" class="x" data-traydel="'+i+'" aria-label="'+t("del")+'">✕</button></span></span>';
+  }).join("");
+  tray.innerHTML=
+    '<div class="tray-head"><h4>'+esc(t("trayT"))+' <span class="n">'+state.tray.length+'</span></h4>'+
+    '<span class="spacer"></span>'+
+    '<button type="button" class="tbtn" id="trayClear">'+esc(t("clear"))+'</button>'+
+    '<button type="button" class="tbtn go" id="trayReview">'+esc(t("review"))+" "+(isAr()?"←":"→")+'</button></div>'+
+    '<div class="tray-body"><div class="tray-chips">'+chips+'</div></div>';
+  Array.prototype.forEach.call(tray.querySelectorAll("[data-traydel]"),function(b){
+    b.addEventListener("click",function(){
+      state.tray.splice(parseInt(b.getAttribute("data-traydel"),10),1);
+      if(state.step===6&&!state.tray.length&&state.mode==="manual") go(maxStep()); else render();
+    });
+  });
+  Array.prototype.forEach.call(tray.querySelectorAll("[data-traymove]"),function(b){
+    b.addEventListener("click",function(){
+      var i=parseInt(b.getAttribute("data-i"),10),d=parseInt(b.getAttribute("data-traymove"),10);
+      var tmp=state.tray[i]; state.tray[i]=state.tray[i+d]; state.tray[i+d]=tmp; render();
+    });
+  });
+  document.getElementById("trayClear").addEventListener("click",function(){
+    state.tray=[]; state.random.done=false; toast(t("cleared"));
+    if(state.step===6&&state.mode==="manual") go(maxStep()); else render();
+  });
+  document.getElementById("trayReview").addEventListener("click",function(){ go(6); });
+}
+
+/* ---------------- modals ---------------- */
+function openModal(html,onMount){
+  var host=document.getElementById("modalHost");
+  host.innerHTML='<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';
+  function close(){ host.innerHTML=""; document.removeEventListener("keydown",onKey); }
+  function onKey(e){ if(e.key==="Escape") close(); }
+  document.addEventListener("keydown",onKey);
+  document.getElementById("overlay").addEventListener("click",function(e){ if(e.target.id==="overlay") close(); });
+  if(onMount) onMount(close);
+  return close;
+}
+function openAnswersModal(){
+  if(!state.answers) state.answers="separate";
+  function draw(){
+    var opts=[["separate",t("optSeparate"),t("optSeparateS")],
+              ["yes",t("optYes"),t("optYesS")],
+              ["no",t("optNo"),t("optNoS")]];
+    openModal(
+      '<div class="m-icon">'+icon("book","var(--gold)",24)+'</div>'+
+      '<h3>'+esc(t("modalT"))+'</h3><p>'+esc(t("modalS"))+'</p>'+
+      opts.map(function(o){
+        return '<button type="button" class="opt'+(state.answers===o[0]?" sel":"")+'" data-ans="'+o[0]+'" aria-pressed="'+(state.answers===o[0])+'">'+
+          '<span class="radio"></span><span><b>'+esc(o[1])+'</b><span>'+esc(o[2])+'</span></span></button>';
+      }).join("")+
+      '<div class="navrow"><button type="button" class="btn ghost" id="modalCancel">'+esc(t("cancel"))+'</button>'+
+      '<span class="spacer"></span>'+
+      '<button type="button" class="btn primary" id="modalConfirm">'+esc(t("confirm"))+'</button></div>',
+      function(close){
+        Array.prototype.forEach.call(document.querySelectorAll("[data-ans]"),function(b){
+          b.addEventListener("click",function(){ state.answers=b.getAttribute("data-ans"); draw(); });
+        });
+        document.getElementById("modalCancel").addEventListener("click",close);
+        document.getElementById("modalConfirm").addEventListener("click",function(){
+          close(); state.finished=true; state.mode="manual"; render();
+          document.getElementById("panelHost").scrollIntoView({behavior:"smooth",block:"start"});
+        });
+        document.getElementById("modalConfirm").focus();
+      });
+  }
+  draw();
+}
+function openQuitModal(){
+  if(!state.tray.length&&!state.subject){ resetAll(); return; }
+  openModal(
+    '<div class="m-icon">'+icon("hand","var(--crimson)",24)+'</div>'+
+    '<h3>'+esc(t("quitT"))+'</h3><p>'+esc(t("quitS"))+'</p>'+
+    '<div class="navrow"><button type="button" class="btn ghost" id="quitNo">'+esc(t("quitNo"))+'</button>'+
+    '<span class="spacer"></span>'+
+    '<button type="button" class="btn primary" id="quitYes">'+esc(t("quitYes"))+'</button></div>',
+    function(close){
+      document.getElementById("quitNo").addEventListener("click",close);
+      document.getElementById("quitYes").addEventListener("click",function(){ close(); resetAll(); });
+      document.getElementById("quitNo").focus();
+    });
+}
+
+/* ---------------- toast + root ---------------- */
+var toastTimer=null;
+function toast(msg){
+  var host=document.getElementById("toastHost");
+  host.innerHTML='<div class="toast">'+esc(msg)+'</div>';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ host.innerHTML=""; },2600);
+}
+function render(){
+  renderChrome();
+  var host=document.getElementById("panelHost");
+  if(state.finished) stepFinal(host);
+  else if(state.mode==="random") viewRandom(host);
+  else if(state.mode==="cache") viewCache(host);
+  else if(state.step===1) stepSubjects(host);
+  else if(state.step===2) stepYears(host);
+  else if(state.step===3) stepSeasons(host);
+  else if(state.step===4) stepPapers(host);
+  else if(state.step===5) stepQuestions(host);
+  else if(state.step===6) stepReview(host);
+  renderTray();
+}
+
+document.getElementById("langAr").addEventListener("click",function(){ state.lang="ar"; render(); });
+document.getElementById("langEn").addEventListener("click",function(){ state.lang="en"; render(); });
+document.getElementById("quitBtn").addEventListener("click",openQuitModal);
+document.getElementById("trayCountBtn").addEventListener("click",function(){
+  document.getElementById("tray").scrollIntoView({behavior:"smooth",block:"end"});
+});
+render();
+</script>
+</body>
+</html>
