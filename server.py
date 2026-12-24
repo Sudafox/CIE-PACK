@@ -39,7 +39,16 @@ class Handler(SimpleHTTPRequestHandler):
                     y1 = starts[idx+1]["y"] - 4
                 else:
                     y1 = page.rect.height - 36
-                clip = cqp.pymupdf.Rect(0, y0, page.rect.width, y1)
+                # Crop to the printed body: exclude the examiner margin
+                # strip on the right and the copyright/year footer.
+                x1 = page.rect.width
+                for strip in cqp.margin_strips(page):
+                    if strip.x0 > page.rect.width * 0.6:
+                        x1 = min(x1, strip.x0 - 4)
+                foot = cqp.footer_line(page)
+                if foot:
+                    y1 = min(y1, foot[0] - 6)
+                clip = cqp.pymupdf.Rect(0, y0, x1, y1)
                 pix = page.get_pixmap(clip=clip, dpi=170)
                 body = pix.tobytes("png")
                 self.send_response(200)
