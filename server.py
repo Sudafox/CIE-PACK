@@ -84,28 +84,40 @@ class Handler(SimpleHTTPRequestHandler):
             selections = data.get("selections") or data.get("items") or []
             if not selections:
                 raise ValueError("No selections received / لم يتم استلام اختيارات")
-            groups = defaultdict(list)
-            for s in selections:
-                key = (str(s.get("subjectCode") or s.get("subject") or ""),
-                       str(s.get("session") or ""), str(s.get("year") or ""),
-                       str(s.get("paper") or ""))
-                q = str(s.get("question") or s.get("label") or "").replace("Q", "").strip()
-                if not all(key) or not q:
+            sys.path.insert(0, str(ROOT))
+            import cambridge_question_pack as cqp
+            specs = []
+            where = {}
+            for index, s in enumerate(selections, 1):
+                subject = str(s.get("subjectCode") or s.get("subject") or "")
+                session = str(s.get("session") or "")
+                year = int(s.get("year") or 0)
+                paper = str(s.get("paper") or "")
+                qtext = str(s.get("question") or s.get("label") or "").replace("Q", "").strip()
+                if not subject or not session or not year or not paper or not qtext:
                     raise ValueError(f"Incomplete selection: {s}")
-                groups[key].append(q)
-            produced = []
-            for (subject, session, year, paper), questions in groups.items():
-                cmd = [sys.executable, str(ROOT / "cambridge_question_pack.py"),
-                       "--subject", subject, "--paper", paper,
-                       "--session", session, "--year", year,
-                       "--questions", ",".join(questions),
-                       "--outdir", str(OUTPUT)]
-                result = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
-                if result.returncode != 0:
-                    raise RuntimeError(result.stdout + "\n" + result.stderr)
-            pdfs = sorted(OUTPUT.glob("*.pdf"), key=lambda p: p.stat().st_mtime, reverse=True)
-            if not pdfs:
-                raise RuntimeError("No PDF was produced / لم يتم إنتاج ملف PDF")
+                parsed = cqp.parse_selection(qtext)
+                tag = cqp.paper_tag(subject, paper, session, year)
+                if tag not in where:
+                    where[tag] = dict(subject=subject, paper=paper, session=session,
+                                      year=year, questions=[], renumber={}, order={}, labels={})
+                    specs.append(where[tag])
+                spec = where[tag]
+                for item in parsed:
+                    if item not in spec["questions"]:
+                        spec["questions"].append(item)
+                    spec["order"][item] = index
+                    spec["renumber"][item[0]] = index
+                    spec["labels"][item] = "Question %d" % index
+            specs.sort(key=lambda sp: min(sp["order"].values()))
+            for sp in specs:
+                sp["questions"].sort(key=lambda item: sp["order"][item])
+            for old in OUTPUT.glob("*.pdf"):
+                old.unlink()
+            questions_pdf, ms_pdf = cqp.build(specs, OUTPUT)
+            pdfs = [Path(questions_pdf)]
+            if data.get("includeAnswers", True) and ms_pdf:
+                pdfs.append(Path(ms_pdf))
             buf = io.BytesIO()
             with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
                 for p in pdfs[:20]:
