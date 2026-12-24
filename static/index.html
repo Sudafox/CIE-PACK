@@ -82,6 +82,21 @@ header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);backgroun
 .update-btn:disabled{opacity:.75;cursor:wait}
 .update-btn.updating svg{animation:spin .8s linear infinite}
 
+/* programme-update overlay — stays open while the local server
+   restarts itself; the page polls and reloads only once it answers */
+.update-overlay{position:fixed;inset:0;background:rgba(8,22,33,.66);backdrop-filter:blur(6px);z-index:90;display:grid;place-items:center;padding:18px;padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));animation:fade .2s ease both}
+.update-card{background:var(--surface);border:1px solid var(--line);border-radius:26px;max-width:520px;width:100%;padding:clamp(26px,4vw,40px);box-shadow:var(--shadow);text-align:center;animation:rise .3s ease both;max-height:92vh;overflow-y:auto}
+.update-card .loading-orbit{width:80px;height:80px;margin-bottom:18px}
+.update-card .loading-orbit .core{width:46px;height:46px;border-radius:14px}
+.update-card .m-icon{width:56px;height:56px;border-radius:17px;background:var(--gold-soft);display:grid;place-items:center;margin:0 auto 16px;color:var(--gold);font-size:27px;font-weight:800}
+.update-card h3{margin:0 0 9px;font-size:clamp(21px,3.4vw,26px);line-height:1.4}
+.update-card p{color:var(--muted);line-height:1.85;margin:0 auto 18px;max-width:440px}
+.update-progress{max-width:420px;height:10px;margin:0 auto 12px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+.update-progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .5s linear}
+.update-elapsed{color:var(--muted);font-size:14px;font-weight:600;margin:0 0 4px}
+.update-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.update-actions .btn{flex:1 1 auto;justify-content:center}
+
 /* hero */
 .hero{padding:30px 0 6px;display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
 .hero-text{flex:1 1 460px}
@@ -569,6 +584,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px
 <footer id="footNote"></footer>
 <div id="modalHost"></div>
 <div id="toastHost"></div>
+<div id="updateHost"></div>
 
 <script>
 "use strict";
@@ -605,7 +621,12 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px
      programme update   -> the header button POSTs /api/update; the
                          local server pulls the newest version and
                          restarts itself, so no terminal close/reopen
-                         is needed. The page reloads 3s after success.
+                         is needed. After success the page stays open
+                         under an updating overlay and polls HEAD /
+                         every second for up to 60s, reloading only
+                         once the restarted server answers (a blind
+                         timed reload lands on a browser error page
+                         if the server is still down).
                          Hosted prototype: labelled needs-local note.
    The exported JSON manifest mirrors what the Python pack builder
    consumes: ordered questions + qp/ms file codes + mark-scheme flag.
@@ -702,6 +723,16 @@ var STR={
   updateNeedsLocal:"التحديث محتاج برنامج البايثون شغال محليًا (server.py) — دي نسخة العرض المستضافة، فمفيش تحديث من هنا. شغّل البرنامج محليًا بأمر CIE PACK ودوس «تحديث البرنامج»، وهينزل أحدث نسخة ويعيد تشغيل نفسه من غير ما تقفل التيرمنال وتفتحه.",
   updateFailed:"معرفناش نحدّث البرنامج. جرّب تاني، ولو فضلت المشكلة ابعت صورة نافذة التشغيل.",
   updateClose:"تمام",
+  updateDownloading:"بننزّل أحدث نسخة من البرنامج. خليك في الصفحة دي ومتقفلهاش…",
+  updateRestarting:"تم التحديث — البرنامج بيعيد تشغيل نفسه",
+  updateWaitHere:"خليك في الصفحة دي ومتقفلهاش. بنستنى البرنامج يرجع يشتغل، وأول ما يرد الصفحة هتتفتح لوحدها بالنسخة الجديدة — مش محتاج ترجع للتيرمنال ولا تكتب الموقع تاني.",
+  updateWaiting:"بنحاول نوصل للبرنامج… عدّى {s} من 60 ثانية",
+  updateBack:"البرنامج رجع — بنفتح النسخة الجديدة…",
+  updateTimeoutT:"البرنامج لسه مردّش",
+  updateTimeoutS:"عدّت 60 ثانية والبرنامج لسه مش بيرد، بس الصفحة دي لسه مفتوحة ومضاعتش. استنى كمان شوية، أو جرّب إعادة التحميل دلوقتي. لو فضلت كده، بص على نافذة التشغيل (التيرمنال) وابعتلي صورة اللي مكتوب فيها.",
+  updateKeepWaiting:"استنى كمان 60 ثانية",
+  updateReloadNow:"إعادة التحميل دلوقتي",
+  updateDismiss:"اقفل الرسالة دي",
   heroTitle:'جمّع امتحانك من أسئلة كامبردج، <span class="accent">سؤالًا بسؤال</span>',
   heroSub:"اختر المادة والسنة والموسم والورقة، ثم انتقِ الأسئلة — كاملة أو أجزاء منها أو نطاقات. كل اختيار يأخذ مكانه بالترتيب في صندوق الامتحان بالأسفل، وفي النهاية تقرر إن كنت تريد نموذج الإجابة معه.",
   statSubjects:"مادة IGCSE",statChecked:"تحقق من المواقع قبل العرض",statSeasons:"مواسم في السنة",
@@ -859,6 +890,16 @@ var STR={
   updateNeedsLocal:"Updating needs the Python programme running locally (server.py) — this is the hosted prototype, so there is nothing to update from here. Run the programme locally with the CIE PACK command and tap “Update programme”: it downloads the newest version and restarts itself, no closing and reopening the terminal.",
   updateFailed:"Could not update the programme. Try again, and if it keeps failing send a photo of the terminal window.",
   updateClose:"OK",
+  updateDownloading:"Downloading the newest version of the programme. Stay on this page, do not close it…",
+  updateRestarting:"Updated — the programme is restarting itself",
+  updateWaitHere:"Stay on this page and do not close it. We are waiting for the programme to come back; the moment it answers, this page opens the new version by itself — no going back to the terminal and no typing the address again.",
+  updateWaiting:"Trying to reach the programme… {s} of 60 seconds",
+  updateBack:"The programme is back — opening the new version…",
+  updateTimeoutT:"The programme has not answered yet",
+  updateTimeoutS:"60 seconds passed and the programme still is not answering, but this page is still open and nothing is lost. Wait a little longer, or try reloading now. If it stays like this, look at the terminal window and send a photo of what it says.",
+  updateKeepWaiting:"Keep waiting 60 more seconds",
+  updateReloadNow:"Reload now",
+  updateDismiss:"Close this message",
   heroTitle:'Build your exam from Cambridge questions, <span class="accent">one by one</span>',
   heroSub:"Pick the subject, year, season and paper, then choose questions — whole, parts, sub-parts or ranges. Every pick takes its place in order in the exam box below, and at the end you decide whether the mark scheme comes with it.",
   statSubjects:"IGCSE subjects",statChecked:"site-checked before showing",statSeasons:"seasons a year",
@@ -3070,21 +3111,42 @@ function openQuitModal(){
 }
 
 /* ---------------- programme update (/api/update) ----------------
-   Header button: POST /api/update, show the updating state, then
-   reload the page 3 seconds after the local server confirms, so the
-   newest version loads without closing/reopening the terminal.
+   Header button: POST /api/update; the local server downloads the
+   newest version and restarts itself. The restart takes a few
+   seconds, so the page must NOT reload on a blind timer — reloading
+   while the server is still down lands on a browser error page that
+   never comes back, and the user has to retype the address in the
+   terminal. Instead the page stays open under an updating overlay
+   and polls HEAD / every second for up to 60s, reloading only once
+   the restarted server actually answers. If 60s pass with no answer,
+   the overlay offers to keep waiting or reload manually — the page
+   itself is never lost.
    No JSON API at this address (hosted prototype) -> needs-local note. */
-var updateState="";   /* "" | "updating" | "reloading" */
+var updateState="";   /* "" | "updating" | "restarting" | "timeout" */
+var updatePollTimer=null,updateTickTimer=null;
 function paintUpdateBtn(){
   var btn=document.getElementById("updateBtn");
   if(!btn) return;
-  btn.disabled=!!updateState;
-  btn.classList.toggle("updating",!!updateState);
+  btn.disabled=updateState==="updating"||updateState==="restarting";
+  btn.classList.toggle("updating",btn.disabled);
   document.getElementById("updateLbl").textContent=
-    updateState==="reloading"?t("updateReloading"):
+    updateState==="restarting"?t("updateReloading"):
     updateState==="updating"?t("updating"):t("update");
 }
+function showUpdateOverlay(html){
+  document.getElementById("updateHost").innerHTML=
+    '<div class="update-overlay"><div class="update-card" role="alertdialog" aria-live="polite" aria-label="'+esc(t("update"))+'">'+html+'</div></div>';
+}
+function hideUpdateOverlay(){
+  clearTimeout(updatePollTimer); clearInterval(updateTickTimer);
+  updatePollTimer=null; updateTickTimer=null;
+  document.getElementById("updateHost").innerHTML="";
+}
+function updateOrbitHtml(){
+  return '<div class="loading-orbit" aria-hidden="true"><span class="core">'+icon("refresh","#e8c766",24)+'</span></div>';
+}
 function updateNote(msg){
+  hideUpdateOverlay();
   updateState=""; paintUpdateBtn();
   openModal(
     '<div class="m-icon" style="background:var(--teal-soft)">'+icon("refresh","var(--teal)",24)+'</div>'+
@@ -3096,10 +3158,90 @@ function updateNote(msg){
       document.getElementById("updateClose").focus();
     });
 }
+/* Poll until the restarted server answers, then reload into the new
+   version. sawDown starts true when we already know the old server
+   went away (its POST reply never arrived); otherwise an answer in
+   the first seconds may still be the old server about to shut down,
+   so we wait for it to drop — or for a 6s grace period, in case the
+   restart finished between two polls — before trusting a reply. */
+function waitForServerBack(sawDown){
+  updateState="restarting"; paintUpdateBtn();
+  showUpdateOverlay(
+    updateOrbitHtml()+
+    '<h3>'+esc(t("updateRestarting"))+'</h3>'+
+    '<p>'+esc(t("updateWaitHere"))+'</p>'+
+    '<div class="update-progress" aria-hidden="true"><i id="updateBar"></i></div>'+
+    '<p class="update-elapsed" id="updateElapsed"></p>');
+  var started=Date.now(),limit=60000,grace=6000,done=false;
+  function paintElapsed(){
+    var s=Math.min(60,Math.floor((Date.now()-started)/1000));
+    var el=document.getElementById("updateElapsed");
+    if(el) el.textContent=t("updateWaiting").replace("{s}",s);
+    var bar=document.getElementById("updateBar");
+    if(bar) bar.style.width=Math.min(100,(Date.now()-started)/limit*100)+"%";
+  }
+  paintElapsed();
+  clearInterval(updateTickTimer);
+  updateTickTimer=setInterval(paintElapsed,500);
+  function finish(){
+    if(done) return; done=true;
+    clearTimeout(updatePollTimer); clearInterval(updateTickTimer);
+    showUpdateOverlay(updateOrbitHtml()+'<h3>'+esc(t("updateBack"))+'</h3>');
+    setTimeout(function(){ location.reload(); },500);
+  }
+  function timedOut(){
+    if(done) return; done=true;
+    clearTimeout(updatePollTimer); clearInterval(updateTickTimer);
+    updateState="timeout"; paintUpdateBtn();
+    showUpdateOverlay(
+      '<div class="m-icon" aria-hidden="true">!</div>'+
+      '<h3>'+esc(t("updateTimeoutT"))+'</h3>'+
+      '<p>'+esc(t("updateTimeoutS"))+'</p>'+
+      '<div class="update-actions">'+
+        '<button type="button" class="btn teal" id="updateKeepBtn">'+esc(t("updateKeepWaiting"))+'</button>'+
+        '<button type="button" class="btn" id="updateReloadBtn">'+esc(t("updateReloadNow"))+'</button>'+
+        '<button type="button" class="btn ghost" id="updateDismissBtn">'+esc(t("updateDismiss"))+'</button>'+
+      '</div>');
+    document.getElementById("updateKeepBtn").addEventListener("click",function(){ waitForServerBack(true); });
+    document.getElementById("updateReloadBtn").addEventListener("click",function(){ location.reload(); });
+    document.getElementById("updateDismissBtn").addEventListener("click",function(){
+      hideUpdateOverlay(); updateState=""; paintUpdateBtn();
+    });
+    document.getElementById("updateKeepBtn").focus();
+  }
+  function poll(){
+    if(done) return;
+    var controller=(typeof AbortController!=="undefined")?new AbortController():null;
+    var abortTimer=controller?setTimeout(function(){ controller.abort(); },900):null;
+    fetch("/",{method:"HEAD",cache:"no-store",
+               signal:controller?controller.signal:undefined})
+    .then(function(){
+      if(abortTimer) clearTimeout(abortTimer);
+      if(done) return;
+      /* Any HTTP answer means a server is listening again. */
+      if(sawDown||Date.now()-started>=grace) finish();
+      else updatePollTimer=setTimeout(poll,1000);  /* still the old one, about to restart */
+    })
+    .catch(function(){
+      if(abortTimer) clearTimeout(abortTimer);
+      if(done) return;
+      sawDown=true;                                /* connection refused / timed out: restarting */
+      if(Date.now()-started>=limit) timedOut();
+      else updatePollTimer=setTimeout(poll,1000);
+    });
+  }
+  clearTimeout(updatePollTimer);
+  updatePollTimer=setTimeout(poll,1000);
+}
 function updateProgramme(){
-  if(updateState) return;
+  if(updateState==="updating"||updateState==="restarting") return;
   if(location.protocol==="file:"){ updateNote(t("updateNeedsLocal")); return; }
   updateState="updating"; paintUpdateBtn();
+  showUpdateOverlay(
+    updateOrbitHtml()+
+    '<h3>'+esc(t("updating"))+'</h3>'+
+    '<p>'+esc(t("updateDownloading"))+'</p>'+
+    '<div class="loading-bar" aria-hidden="true"><i></i></div>');
   fetch("/api/update",{
     method:"POST",
     headers:{"Content-Type":"application/json","Accept":"application/json"},
@@ -3111,9 +3253,7 @@ function updateProgramme(){
       var msg=serverErrorText(data);
       if(resp.ok&&(data||resp.status===204)){
         if(data&&data.ok===false){ updateNote(msg||t("updateFailed")); return; }
-        updateState="reloading"; paintUpdateBtn();
-        toast(t("updateReloading"));
-        setTimeout(function(){ location.reload(); },3000);
+        waitForServerBack(false);   /* stay open; reload only when it answers */
         return;
       }
       if(resp.status===404||resp.status===405||resp.status===501){
@@ -3126,7 +3266,12 @@ function updateProgramme(){
       }
     });
   }).catch(function(){
-    updateNote(t("updateNeedsLocal"));            /* network error: no local server */
+    /* On a local address a dropped POST usually means the server
+       restarted before its reply arrived — wait for it to come back
+       instead of declaring failure. Elsewhere there is no local
+       server to update. */
+    if(isLocalHost()) waitForServerBack(true);
+    else updateNote(t("updateNeedsLocal"));
   });
 }
 
