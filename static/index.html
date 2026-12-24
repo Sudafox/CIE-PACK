@@ -64,6 +64,11 @@ header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);backgroun
 .tray-count-btn .n{background:var(--crimson);color:#fff;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;padding:0 7px;font-size:14px}
 .quit-btn{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;min-height:42px;color:var(--muted)}
 .quit-btn:hover{border-color:var(--crimson);color:var(--crimson)}
+.update-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;min-height:42px;color:var(--teal);box-shadow:var(--shadow-sm)}
+.update-btn svg{width:16px;height:16px;flex:0 0 auto}
+.update-btn:hover:not(:disabled){border-color:var(--teal)}
+.update-btn:disabled{opacity:.75;cursor:wait}
+.update-btn.updating svg{animation:spin .8s linear infinite}
 
 /* hero */
 .hero{padding:30px 0 6px;display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
@@ -435,6 +440,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px
   .lang-toggle button{padding:7px 12px}
   .tray-count-btn{padding:8px 12px}
   .quit-btn{padding:8px 12px}
+  .update-btn{padding:8px 12px}
   #panelHost{scroll-margin-top:188px}
   .tray-body{max-height:20vh}
   .tchip .src{display:none}
@@ -476,6 +482,10 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px
       </div>
       <button class="tray-count-btn" id="trayCountBtn" type="button">
         <span id="trayCountLbl">الأسئلة المختارة</span><span class="n" id="trayCountN">0</span>
+      </button>
+      <button class="update-btn" id="updateBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+        <span id="updateLbl">تحديث البرنامج</span>
       </button>
       <button class="quit-btn" id="quitBtn" type="button">خروج</button>
     </div>
@@ -533,6 +543,11 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px
                          which returns the question cropped from the
                          source paper as an image. Hosted prototype:
                          labelled error (preview needs local Python).
+     programme update   -> the header button POSTs /api/update; the
+                         local server pulls the newest version and
+                         restarts itself, so no terminal close/reopen
+                         is needed. The page reloads 3s after success.
+                         Hosted prototype: labelled needs-local note.
    The exported JSON manifest mirrors what the Python pack builder
    consumes: ordered questions + qp/ms file codes + mark-scheme flag.
    ===================================================================== */
@@ -624,6 +639,10 @@ var SAMPLE_CACHE=[
 var STR={
  ar:{
   brand:"منشئ امتحان كامبردج المجمع",brandSub:"Cambridge Exam Builder",quit:"خروج",
+  update:"تحديث البرنامج",updating:"جارٍ التحديث…",updateReloading:"تم التحديث — جارٍ إعادة التحميل…",
+  updateNeedsLocal:"التحديث محتاج برنامج البايثون شغال محليًا (server.py) — دي نسخة العرض المستضافة، فمفيش تحديث من هنا. شغّل البرنامج محليًا بأمر CIE PACK ودوس «تحديث البرنامج»، وهينزل أحدث نسخة ويعيد تشغيل نفسه من غير ما تقفل التيرمنال وتفتحه.",
+  updateFailed:"معرفناش نحدّث البرنامج. جرّب تاني، ولو فضلت المشكلة ابعت صورة نافذة التشغيل.",
+  updateClose:"تمام",
   heroTitle:'جمّع امتحانك من أسئلة كامبردج، <span class="accent">سؤالًا بسؤال</span>',
   heroSub:"اختر المادة والسنة والموسم والورقة، ثم انتقِ الأسئلة — كاملة أو أجزاء منها أو نطاقات. كل اختيار يأخذ مكانه بالترتيب في صندوق الامتحان بالأسفل، وفي النهاية تقرر إن كنت تريد نموذج الإجابة معه.",
   statSubjects:"مادة IGCSE",statChecked:"تحقق من المواقع قبل العرض",statSeasons:"مواسم في السنة",
@@ -777,6 +796,10 @@ var STR={
  },
  en:{
   brand:"Cambridge Exam Builder",brandSub:"منشئ امتحان كامبردج المجمع",quit:"Quit",
+  update:"Update programme",updating:"Updating…",updateReloading:"Updated — reloading…",
+  updateNeedsLocal:"Updating needs the Python programme running locally (server.py) — this is the hosted prototype, so there is nothing to update from here. Run the programme locally with the CIE PACK command and tap “Update programme”: it downloads the newest version and restarts itself, no closing and reopening the terminal.",
+  updateFailed:"Could not update the programme. Try again, and if it keeps failing send a photo of the terminal window.",
+  updateClose:"OK",
   heroTitle:'Build your exam from Cambridge questions, <span class="accent">one by one</span>',
   heroSub:"Pick the subject, year, season and paper, then choose questions — whole, parts, sub-parts or ranges. Every pick takes its place in order in the exam box below, and at the end you decide whether the mark scheme comes with it.",
   statSubjects:"IGCSE subjects",statChecked:"site-checked before showing",statSeasons:"seasons a year",
@@ -978,7 +1001,8 @@ var ICONS={
  dice:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/>',
  folder:'<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
  hand:'<path d="M12 20.5c-4.5-1.8-7-5.2-7-9.5V6l7-2.5L19 6v5c0 4.3-2.5 7.7-7 9.5z"/><path d="M8.8 11.8l2.2 2.2 4.2-4.5"/>',
- eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>'
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
+ refresh:'<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>'
 };
 function icon(name,color,size){
   return '<svg viewBox="0 0 24 24" width="'+(size||20)+'" height="'+(size||20)+'" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';
@@ -1096,6 +1120,7 @@ function renderChrome(){
   document.getElementById("brandTitle").textContent=t("brand");
   document.getElementById("brandSub").textContent=t("brandSub");
   document.getElementById("quitBtn").textContent=t("quit");
+  paintUpdateBtn();
   document.getElementById("langAr").classList.toggle("on",isAr());
   document.getElementById("langEn").classList.toggle("on",!isAr());
   document.getElementById("trayCountLbl").textContent=t("trayLbl");
@@ -2985,6 +3010,67 @@ function openQuitModal(){
     });
 }
 
+/* ---------------- programme update (/api/update) ----------------
+   Header button: POST /api/update, show the updating state, then
+   reload the page 3 seconds after the local server confirms, so the
+   newest version loads without closing/reopening the terminal.
+   No JSON API at this address (hosted prototype) -> needs-local note. */
+var updateState="";   /* "" | "updating" | "reloading" */
+function paintUpdateBtn(){
+  var btn=document.getElementById("updateBtn");
+  if(!btn) return;
+  btn.disabled=!!updateState;
+  btn.classList.toggle("updating",!!updateState);
+  document.getElementById("updateLbl").textContent=
+    updateState==="reloading"?t("updateReloading"):
+    updateState==="updating"?t("updating"):t("update");
+}
+function updateNote(msg){
+  updateState=""; paintUpdateBtn();
+  openModal(
+    '<div class="m-icon" style="background:var(--teal-soft)">'+icon("refresh","var(--teal)",24)+'</div>'+
+    '<h3>'+esc(t("update"))+'</h3><p>'+esc(msg)+'</p>'+
+    '<div class="navrow"><span class="spacer"></span>'+
+    '<button type="button" class="btn teal" id="updateClose">'+esc(t("updateClose"))+'</button></div>',
+    function(close){
+      document.getElementById("updateClose").addEventListener("click",close);
+      document.getElementById("updateClose").focus();
+    });
+}
+function updateProgramme(){
+  if(updateState) return;
+  if(location.protocol==="file:"){ updateNote(t("updateNeedsLocal")); return; }
+  updateState="updating"; paintUpdateBtn();
+  fetch("/api/update",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:"{}"
+  }).then(function(resp){
+    return resp.text().then(function(txt){
+      var data=null;
+      try{ data=JSON.parse(txt); }catch(e){}
+      var msg=serverErrorText(data);
+      if(resp.ok&&(data||resp.status===204)){
+        if(data&&data.ok===false){ updateNote(msg||t("updateFailed")); return; }
+        updateState="reloading"; paintUpdateBtn();
+        toast(t("updateReloading"));
+        setTimeout(function(){ location.reload(); },3000);
+        return;
+      }
+      if(resp.status===404||resp.status===405||resp.status===501){
+        if(msg&&isLocalHost()) updateNote(msg);
+        else updateNote(t("updateNeedsLocal"));   /* no API here: hosted prototype */
+      }else if(!resp.ok){
+        updateNote(msg||(t("updateFailed")+" (HTTP "+resp.status+")"));
+      }else{
+        updateNote(t("updateNeedsLocal"));        /* 200 but not JSON: not our API */
+      }
+    });
+  }).catch(function(){
+    updateNote(t("updateNeedsLocal"));            /* network error: no local server */
+  });
+}
+
 /* ---------------- toast + root ---------------- */
 var toastTimer=null;
 function toast(msg){
@@ -3011,6 +3097,7 @@ function render(){
 document.getElementById("langAr").addEventListener("click",function(){ state.lang="ar"; render(); });
 document.getElementById("langEn").addEventListener("click",function(){ state.lang="en"; render(); });
 document.getElementById("quitBtn").addEventListener("click",openQuitModal);
+document.getElementById("updateBtn").addEventListener("click",updateProgramme);
 document.getElementById("trayCountBtn").addEventListener("click",function(){
   document.getElementById("tray").scrollIntoView({behavior:"smooth",block:"end"});
 });
