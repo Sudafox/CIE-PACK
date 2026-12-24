@@ -324,6 +324,22 @@ a.pdf-card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .pdf-card.ms .dl-cta{background:var(--teal)}
 a.btn{text-decoration:none}
 .dl-note{color:var(--muted);font-size:13px;line-height:1.75;text-align:center;margin:14px auto 0;max-width:640px}
+button.build-card{width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;border-color:var(--teal);background:var(--teal-soft);margin:24px 0 4px}
+button.build-card:hover:not(:disabled){border-color:var(--teal);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+button.build-card:disabled{opacity:.75;cursor:wait}
+button.build-card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.build-card .fic{background:var(--crimson);color:#fff}
+.build-status{display:flex;gap:13px;align-items:flex-start;border:1.5px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:16px 0 4px;line-height:1.75;font-size:14.5px;text-align:start}
+.build-status b{display:block;font-size:15.5px;margin-bottom:2px}
+.build-status .msg{color:var(--muted);word-break:break-word;white-space:pre-wrap}
+.build-status.error{border-color:var(--crimson);background:var(--crimson-soft)}
+.build-status.warn{border-color:var(--gold);background:var(--gold-soft)}
+.build-status.ok{border-color:var(--teal);background:var(--teal-soft)}
+.spinner.sm{width:22px;height:22px;border-width:3px;margin-top:2px}
+.sample-box{border:1.5px dashed var(--gold);border-radius:var(--radius);padding:18px;margin-top:20px;background:var(--surface2)}
+.sample-box h4{margin:0 0 6px;font-size:16.5px;color:var(--gold)}
+.sample-box p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.75}
+.sample-box .pdf-row{margin-top:14px}
 .summary-box{background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:20px 0;line-height:2;font-size:15px;white-space:pre-wrap;word-break:break-word}
 footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px;line-height:1.8}
 
@@ -563,17 +579,34 @@ var STR={
   totalQ:"اختيارًا في الامتحان",fromPapers:"ورقة مختلفة",fromSeasons:"موسمًا",fromYears:"سنة",
   addMore:"إضافة أسئلة أخرى",
   modalT:"هل تريد إجابات الأسئلة التي اخترتها؟",
-  modalS:"اختيارك هنا بيتحفظ في ملف القائمة اللي هتنزله دلوقتي، وعند ربط برنامج البايثون بيتبني على أساسه ملف PDF للأسئلة وملف مطابق لنموذج الإجابة (Mark Scheme)، أو ملف الأسئلة وحده.",
-  optSeparate:"نعم — PDF أسئلة + PDF إجابات منفصل",optSeparateS:"عند ربط البرنامج: ملف للامتحان وملف آخر مستقل للإجابات — مناسب للمعلم.",
-  optYes:"نعم — الإجابات مع الامتحان",optYesS:"عند ربط البرنامج: تُرفق إجابات كل سؤال مختار في نفس الحزمة.",
-  optNo:"لا، الامتحان فقط",optNoS:"عند ربط البرنامج: PDF الأسئلة وحده، جاهز للتوزيع على الطلاب.",
-  confirm:"تأكيد وإنشاء الملف",cancel:"إلغاء",
-  finalT:"قائمة اختياراتك جاهزة — الملف اتعمل",
-  finalS:"اضغط زر «تنزيل PDF» تحت وهينزل على جهازك على طول ملف فيه أسئلتك المختارة بترتيبها النهائي ومصدر كل سؤال (المادة والسنة والموسم والورقة وكود ملفها). ده ملف القائمة والمصادر؛ نص الأسئلة نفسه بيتبني عند ربط برنامج البايثون.",
-  pdfQuestions:"ملف PDF — قائمة الأسئلة المختارة ومصادرها",pdfMs:"ملف PDF — قائمة مصادر نموذج الإجابة",pdfBoth:"ملف PDF — قائمة الأسئلة ومصادر الإجابات معًا",
-  pdfVerified:"جاهز للتنزيل الآن",
-  dlPdf:"تنزيل PDF ⬇",dlStarted:"بدأ تنزيل الملف — شوفه في التنزيلات",
-  dlNote:"الـPDF ده فيه قائمة الأسئلة اللي اخترتها بترتيبها ومصادرها. نص الأسئلة نفسه من أوراق كامبردج بيتبني لما الواجهة تتربط ببرنامج البايثون اللي بيحمّل الأوراق. لو التنزيل مبدأش، اضغط مطولًا على زر التنزيل واختار «تنزيل الرابط»، أو انسخ الملخص تحت.",
+  modalS:"اختيارك بيتبعت لبرنامج البايثون الشغال على جهازك، وهو بيحمّل أوراق المصدر ويقص الأسئلة اللي اخترتها من مصادرها ويبني ملف CIE_PACK.zip فيه PDF الأسئلة الحقيقية، ومعاه PDF نموذج الإجابة (Mark Scheme) لو اخترته.",
+  optSeparate:"نعم — PDF أسئلة + PDF إجابات منفصل",optSeparateS:"ملف للامتحان وملف آخر مستقل للإجابات داخل CIE_PACK.zip — مناسب للمعلم.",
+  optYes:"نعم — الإجابات مع الامتحان",optYesS:"تُرفق إجابات كل سؤال مختار مع الامتحان داخل CIE_PACK.zip.",
+  optNo:"لا، الامتحان فقط",optNoS:"PDF الأسئلة وحده داخل CIE_PACK.zip، جاهز للتوزيع على الطلاب.",
+  confirm:"تأكيد وبناء الملف الحقيقي",cancel:"إلغاء",
+  finalT:"جاهز لبناء الامتحان الحقيقي من أوراق المصدر",
+  finalS:"اضغط زر البناء تحت. لو الواجهة شغالة محليًا عبر server.py، برنامج البايثون هيحمّل أوراق كامبردج الأصلية ويقص أسئلتك المختارة منها بترتيبها النهائي، ويرجع لك ملف CIE_PACK.zip فيه PDF الأسئلة الحقيقية (والإجابات حسب اختيارك).",
+  pdfQuestions:"نموذج فقط — PDF قائمة الأسئلة المختارة ومصادرها",pdfMs:"نموذج فقط — PDF قائمة مصادر نموذج الإجابة",pdfBoth:"نموذج فقط — PDF قائمة الأسئلة ومصادر الإجابات",
+  pdfVerified:"قائمة اختيارات فقط، بدون نص الأسئلة",
+  dlPdf:"تنزيل PDF النموذجي ⬇",dlStarted:"بدأ تنزيل الملف — شوفه في التنزيلات",
+  dlNote:"الملف النموذجي ده فيه قائمة الأسئلة اللي اخترتها بترتيبها ومصادرها فقط، ومفيهوش نص أسئلة كامبردج. لبناء الأسئلة الحقيقية من مصادرها شغّل البرنامج محليًا بأمر CIE PACK (server.py) ثم اضغط زر البناء فوق. لو التنزيل مبدأش، اضغط مطولًا على زر التنزيل واختار «تنزيل الرابط».",
+  buildZip:"بناء وتنزيل CIE_PACK.zip — الأسئلة الحقيقية من مصادرها",
+  buildZipS:"اختياراتك بتتبعت لبرنامج البايثون المحلي، وبيحمّل أوراق المصدر ويقص الأسئلة ويرجع ZIP فيه PDF الأسئلة",
+  zipFile:"CIE_PACK.zip",
+  building:"جارٍ بناء الامتحان من أوراق المصدر…",
+  buildingS:"بيتم تحميل الأوراق الأصلية وقص الأسئلة المختارة منها. ممكن ياخد شوية وقت حسب عدد الأسئلة وسرعة التحميل — سيب الصفحة مفتوحة لحد ما التنزيل يبدأ.",
+  buildDone:"تم بناء CIE_PACK.zip — الأسئلة الحقيقية من مصادرها جواه",
+  buildDoneS:"بدأ التنزيل. لو مبدأش، اضغط زر التنزيل مرة أخرى تحت.",
+  buildAgain:"تنزيل CIE_PACK.zip مرة أخرى ⬇",
+  rebuild:"إعادة البناء من جديد",
+  buildErrorT:"البناء فشل على الخادم المحلي",
+  buildRetry:"حاول البناء مرة أخرى",
+  buildFailedGeneric:"حصل خطأ أثناء البناء على الخادم المحلي.",
+  unavailableT:"الخادم المحلي غير متاح هنا — دي نسخة العرض المستضافة",
+  unavailableS:"ملقيناش خدمة البناء (/api/build) على نفس العنوان، فمش هنقدر نقص الأسئلة من مصادرها هنا. شغّل البرنامج محليًا بأمر CIE PACK عشان تبني PDF الأسئلة الحقيقية. البديل اللي تحت نموذجي لقائمة الاختيارات فقط.",
+  sampleT:"بديل نموذجي فقط — قائمة اختيارات، بدون نص الأسئلة",
+  localHint:"أنت على العنوان المحلي، فالبناء هيتم ببرنامج البايثون من أوراق المصدر الأصلية.",
+  hostedHint:"لو دي نسخة العرض المستضافة ومفيش server.py شغال، زر البناء هيكتشف ده ويعرض لك البديل النموذجي الموسوم بوضوح.",
   dlJson:"تنزيل ملف JSON للبرنامج",dlTxt:"تنزيل ملخص نصي",copy:"نسخ الملخص",copied:"تم نسخ الملخص",
   newExam:"بدء امتحان جديد",editSel:"تعديل الاختيارات",
   withAnswers:"مع الإجابات",separateAnswers:"الإجابات في PDF منفصل",noAnswers:"بدون إجابات",
@@ -595,7 +628,7 @@ var STR={
   cacheNote:"بيانات كاش نموذجية لعرض الواجهة؛ البرنامج يدير المجلد الحقيقي.",
   quitT:"الخروج وبدء من جديد؟",quitS:"ستفقد الاختيارات الحالية غير المحفوظة وترجع لاختيار المادة.",
   quitYes:"نعم، خروج وتصفير",quitNo:"البقاء هنا",
-  foot:"واجهة نموذجية لبرنامج cambridge_question_pack.py — التوفر وأعداد الأسئلة والكاش هنا بيانات عرض، وتُربط بفحص البرنامج الحقيقي لمواقع الأوراق عند التشغيل."
+  foot:"عند التشغيل محليًا عبر server.py تُبنى الأسئلة الحقيقية من أوراق المصدر ببرنامج cambridge_question_pack.py؛ نسخة العرض المستضافة تعرض قائمة اختيارات نموذجية فقط. التوفر وأعداد الأسئلة والكاش هنا بيانات عرض حتى تُربط بفحص البرنامج الحقيقي."
  },
  en:{
   brand:"Cambridge Exam Builder",brandSub:"منشئ امتحان كامبردج المجمع",quit:"Quit",
@@ -653,17 +686,34 @@ var STR={
   totalQ:"picks in the exam",fromPapers:"different papers",fromSeasons:"seasons",fromYears:"years",
   addMore:"Add more questions",
   modalT:"Do you want the answers for the questions you picked?",
-  modalS:"Your choice is saved in the list file you download now; once the Python programme is linked it builds a questions PDF plus a matching mark-scheme PDF from it, or the questions file on its own.",
-  optSeparate:"Yes — questions PDF + separate answers PDF",optSeparateS:"Once linked: one file for the exam, a separate one for the answers — handy for the teacher.",
-  optYes:"Yes — answers with the exam",optYesS:"Once linked: each selected question's mark scheme is included in the same pack.",
-  optNo:"No, exam only",optNoS:"Once linked: the questions PDF alone, ready to hand out to students.",
-  confirm:"Confirm & create the file",cancel:"Cancel",
-  finalT:"Your selection list is ready — the file is made",
-  finalS:"Tap a “Download PDF” button below and a file downloads straight to your device with your chosen questions in their final order and each one's source (subject, year, season, paper and its file code). This is the selection-and-sources file; the question text itself is built once the Python programme is linked.",
-  pdfQuestions:"PDF — Chosen questions & sources list",pdfMs:"PDF — Mark-scheme sources list",pdfBoth:"PDF — Questions & answer sources list",
-  pdfVerified:"Ready to download now",
-  dlPdf:"Download PDF ⬇",dlStarted:"Download started — check your downloads",
-  dlNote:"This PDF holds your chosen questions in order with their sources. The Cambridge question text itself is built once this interface is linked to the Python programme that downloads the papers. If the download does not start, long-press the download button and choose “Download link”, or copy the summary below.",
+  modalS:"Your choice is sent to the Python programme running on your machine, which downloads the source papers, cuts your chosen questions from them, and builds CIE_PACK.zip with the real questions PDF — plus the mark-scheme PDF if you want it.",
+  optSeparate:"Yes — questions PDF + separate answers PDF",optSeparateS:"One file for the exam and a separate one for the answers, inside CIE_PACK.zip — handy for the teacher.",
+  optYes:"Yes — answers with the exam",optYesS:"Each selected question's mark scheme is included with the exam inside CIE_PACK.zip.",
+  optNo:"No, exam only",optNoS:"The questions PDF alone inside CIE_PACK.zip, ready to hand out to students.",
+  confirm:"Confirm & build the real file",cancel:"Cancel",
+  finalT:"Ready to build the real exam from the source papers",
+  finalS:"Tap the build button below. When this interface runs locally through server.py, the Python programme downloads the original Cambridge papers, cuts your chosen questions from them in their final order, and returns CIE_PACK.zip with the real questions PDF (and the answers, per your choice).",
+  pdfQuestions:"Sample only — PDF list of chosen questions & sources",pdfMs:"Sample only — PDF mark-scheme sources list",pdfBoth:"Sample only — PDF questions & answer sources list",
+  pdfVerified:"Selection list only, no question text",
+  dlPdf:"Download sample PDF ⬇",dlStarted:"Download started — check your downloads",
+  dlNote:"This sample file holds your chosen questions in order with their sources only — it does not contain the Cambridge question text. To build the real questions from their sources, run the programme locally with the CIE PACK command (server.py), then tap the build button above. If the download does not start, long-press the download button and choose “Download link”.",
+  buildZip:"Build & download CIE_PACK.zip — the real questions from source",
+  buildZipS:"Your picks go to the local Python programme, which downloads the source papers, cuts the questions, and returns a ZIP with the questions PDF",
+  zipFile:"CIE_PACK.zip",
+  building:"Building your exam from the source papers…",
+  buildingS:"Downloading the original papers and cutting your chosen questions from them. This can take a little while depending on the number of questions and download speed — keep this page open until the download starts.",
+  buildDone:"CIE_PACK.zip built — the real questions from source are inside",
+  buildDoneS:"The download has started. If it did not, tap the download button below again.",
+  buildAgain:"Download CIE_PACK.zip again ⬇",
+  rebuild:"Build again from scratch",
+  buildErrorT:"The build failed on the local server",
+  buildRetry:"Try building again",
+  buildFailedGeneric:"Something went wrong while building on the local server.",
+  unavailableT:"No local server here — this is the hosted prototype",
+  unavailableS:"The build service (/api/build) was not found at this address, so questions cannot be cut from their sources here. Run the programme locally with the CIE PACK command to build the real questions PDF. The fallback below is a sample selection list only.",
+  sampleT:"Sample fallback only — selection list, no question text",
+  localHint:"You are on the local address, so the Python programme will build from the original source papers.",
+  hostedHint:"If this is the hosted prototype with no server.py running, the build button will detect that and show the clearly-labelled sample fallback.",
   dlJson:"Download JSON for the programme",dlTxt:"Download text summary",copy:"Copy summary",copied:"Summary copied",
   newExam:"Start a new exam",editSel:"Edit selections",
   withAnswers:"with answers",separateAnswers:"answers in a separate PDF",noAnswers:"without answers",
@@ -685,7 +735,7 @@ var STR={
   cacheNote:"Sample cache data for the interface; the programme manages the real folder.",
   quitT:"Quit and start over?",quitS:"Your current unsaved picks will be lost and you'll return to choosing a subject.",
   quitYes:"Yes, quit & reset",quitNo:"Stay here",
-  foot:"Prototype interface for cambridge_question_pack.py — availability, question counts and cache here are display data, linked to the programme's real past-paper checks when running."
+  foot:"Run locally through server.py and cambridge_question_pack.py builds the real questions from the source papers; the hosted prototype shows a sample selection list only. Availability, question counts and cache here are display data until linked to the programme's real checks."
  }
 };
 
@@ -698,6 +748,7 @@ var state={
   qMode:"whole", partPick:null, rangeStart:null,
   checkingPapersFor:null, papersReady:false,
   answers:null, examTitle:"", finished:false,
+  build:{status:"idle",error:"",zipBlob:null},
   random:{subjectCode:"0625",count:10,yearsBack:5,seasons:{fm:true,mj:true,on:true},append:false,working:false,done:false},
   cache:SAMPLE_CACHE.slice(), cacheVerifying:false
 };
@@ -786,6 +837,7 @@ function maxStep(){
 }
 function go(step){
   state.mode="manual"; state.step=step; state.finished=false;
+  state.build={status:"idle",error:"",zipBlob:null};
   state.partPick=null; state.rangeStart=null;
   if(step===4) startPaperCheck();
   render();
@@ -824,6 +876,7 @@ function pickPaper(code){
 function resetAll(){
   state.tray=[]; state.subject=null; state.year=null; state.season=null; state.paper=null;
   state.answers=null; state.examTitle=""; state.finished=false;
+  state.build={status:"idle",error:"",zipBlob:null};
   state.partPick=null; state.rangeStart=null; state.checkingPapersFor=null;
   state.random.done=false;
   go(1);
@@ -1245,35 +1298,113 @@ function examFileBase(){
   var slug=(state.examTitle||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
   return slug||"cambridge-exam";
 }
-function stepFinal(host){
-  finalUrls.forEach(function(u){ try{URL.revokeObjectURL(u);}catch(e){} });
-  finalUrls=[];
-  var ansLbl=state.answers==="yes"?t("withAnswers"):state.answers==="separate"?t("separateAnswers"):t("noAnswers");
-  var base=examFileBase();
-  var pdfCards='<div class="pdf-row">';
+function isLocalHost(){
+  var h=location.hostname||"";
+  return h===""||h==="localhost"||h==="127.0.0.1"||h==="::1"||
+    /^192\.168\./.test(h)||/^10\./.test(h)||/^172\.(1[6-9]|2\d|3[01])\./.test(h);
+}
+/* The exact payload server.py / cambridge_question_pack.py consumes.
+   Ranges expand to one selection per question; labels lose their "Q"
+   prefix: Q7 -> "7", Q2a -> "2a", Q2a.iii -> "2a.iii". */
+function buildSelections(){
+  var out=[];
+  state.tray.forEach(function(item){
+    var se=seasonById(item.seasonId);
+    function push(q){
+      out.push({subjectCode:item.subjectCode,session:se.tag,year:item.year,
+                paper:item.paperCode,question:String(q)});
+    }
+    if(item.granularity==="range"){
+      for(var q=item.q;q<=item.qEnd;q++) push(q);
+    }else{
+      push(item.label.replace(/^Q/,""));
+    }
+  });
+  return out;
+}
+function buildPayload(){
+  return {
+    title:state.examTitle.trim()||t("examTitleDefault"),
+    includeAnswers:state.answers!=="no",
+    answersMode:state.answers,
+    separateAnswers:state.answers==="separate",
+    selections:buildSelections()
+  };
+}
+function triggerDownload(url,filename){
+  var a=document.createElement("a");
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click();
+  if(a.remove) a.remove(); else document.body.removeChild(a);
+}
+function sampleCardsHtml(base,ansLbl){
+  var cards='<div class="pdf-row">';
   if(state.answers==="yes"){
-    pdfCards+='<a class="pdf-card" id="dlPdfBoth" download="'+base+'-questions-and-answers.pdf" href="#">'+
+    cards+='<a class="pdf-card" id="dlPdfBoth" download="sample-'+base+'-selection-list.pdf" href="#">'+
       '<span class="fic">PDF</span><span><b>'+esc(t("pdfBoth"))+'</b><span>'+
       state.tray.length+" "+esc(t("totalQ"))+" · "+esc(ansLbl)+" · "+esc(t("pdfVerified"))+'</span></span>'+
       '<span class="dl-cta">'+esc(t("dlPdf"))+'</span></a>';
   }else{
-    pdfCards+='<a class="pdf-card" id="dlPdfQ" download="'+base+'-questions.pdf" href="#">'+
+    cards+='<a class="pdf-card" id="dlPdfQ" download="sample-'+base+'-selection-list.pdf" href="#">'+
       '<span class="fic">PDF</span><span><b>'+esc(t("pdfQuestions"))+'</b><span>'+
       state.tray.length+" "+esc(t("totalQ"))+" · "+esc(t("pdfVerified"))+'</span></span>'+
       '<span class="dl-cta">'+esc(t("dlPdf"))+'</span></a>';
     if(state.answers==="separate"){
-      pdfCards+='<a class="pdf-card ms" id="dlPdfMs" download="'+base+'-mark-scheme.pdf" href="#">'+
+      cards+='<a class="pdf-card ms" id="dlPdfMs" download="sample-'+base+'-mark-scheme-sources.pdf" href="#">'+
         '<span class="fic">PDF</span><span><b>'+esc(t("pdfMs"))+'</b><span>'+
         esc(ansLbl)+" · "+esc(t("pdfVerified"))+'</span></span>'+
         '<span class="dl-cta">'+esc(t("dlPdf"))+'</span></a>';
     }
   }
-  pdfCards+='</div><p class="dl-note">'+esc(t("dlNote"))+'</p>';
+  return cards+'</div><p class="dl-note">'+esc(t("dlNote"))+'</p>';
+}
+function stepFinal(host){
+  finalUrls.forEach(function(u){ try{URL.revokeObjectURL(u);}catch(e){} });
+  finalUrls=[];
+  var ansLbl=state.answers==="yes"?t("withAnswers"):state.answers==="separate"?t("separateAnswers"):t("noAnswers");
+  var base=examFileBase();
+  var b=state.build;
+  var status="";
+  if(b.status==="building"){
+    status='<div class="build-status" role="status"><span class="spinner sm" aria-hidden="true"></span>'+
+      '<span><b>'+esc(t("building"))+'</b><span class="msg">'+esc(t("buildingS"))+'</span></span></div>';
+  }else if(b.status==="done"){
+    status='<div class="build-status ok" role="status"><span aria-hidden="true" style="font-size:20px">✓</span>'+
+      '<span><b>'+esc(t("buildDone"))+'</b><span class="msg">'+esc(t("buildDoneS"))+'</span></span></div>';
+  }else if(b.status==="error"){
+    status='<div class="build-status error" role="alert"><span aria-hidden="true" style="font-size:20px">✕</span>'+
+      '<span><b>'+esc(t("buildErrorT"))+'</b><span class="msg">'+esc(b.error||t("buildFailedGeneric"))+'</span></span></div>';
+  }else if(b.status==="unavailable"){
+    status='<div class="build-status warn" role="alert"><span aria-hidden="true" style="font-size:20px">!</span>'+
+      '<span><b>'+esc(t("unavailableT"))+'</b><span class="msg">'+esc(t("unavailableS"))+
+      (b.error?"\n"+esc(b.error):"")+'</span></span></div>';
+  }
+  var primary="";
+  if(b.status==="done"&&b.zipBlob){
+    primary='<div class="pdf-row"><a class="pdf-card" id="dlZipAgain" download="CIE_PACK.zip" href="#">'+
+      '<span class="fic">ZIP</span><span><b class="ltr">CIE_PACK.zip</b><span>'+
+      state.tray.length+" "+esc(t("totalQ"))+" · "+esc(ansLbl)+'</span></span>'+
+      '<span class="dl-cta">'+esc(t("buildAgain"))+'</span></a></div>'+
+      '<div class="navrow" style="justify-content:center;margin-top:12px">'+
+      '<button type="button" class="btn ghost" id="rebuildBtn">'+esc(t("rebuild"))+'</button></div>';
+  }else{
+    primary='<button type="button" class="pdf-card build-card" id="buildBtn" '+(b.status==="building"?"disabled":"")+'>'+
+      '<span class="fic">ZIP</span><span><b>'+esc(b.status==="building"?t("building"):
+        (b.status==="error"||b.status==="unavailable")?t("buildRetry"):t("buildZip"))+'</b>'+
+      '<span>'+esc(t("buildZipS"))+" · "+state.tray.length+" "+esc(t("totalQ"))+" · "+esc(ansLbl)+'</span></span>'+
+      '<span class="dl-cta">'+(b.status==="building"?'<span class="spinner sm" aria-hidden="true" style="display:inline-block;vertical-align:-6px"></span>':"⬇ CIE_PACK.zip")+'</span></button>'+
+      '<p class="dl-note">'+esc(isLocalHost()?t("localHint"):t("hostedHint"))+'</p>';
+  }
+  var sample="";
+  if(b.status==="unavailable"){
+    sample='<div class="sample-box"><h4>'+esc(t("sampleT"))+'</h4>'+
+      '<p>'+esc(t("dlNote"))+'</p>'+sampleCardsHtml(base,ansLbl)+'</div>';
+  }
   var html='<section class="panel"><div class="final-hero">'+
     '<div class="seal">'+icon("hand","var(--teal)",30)+'</div>'+
     '<h3>'+esc(state.examTitle.trim()||t("examTitleDefault"))+'</h3>'+
     '<p>'+esc(t("finalT"))+" — "+state.tray.length+" "+esc(t("totalQ"))+" · "+esc(ansLbl)+'<br>'+esc(t("finalS"))+'</p></div>'+
-    pdfCards+
+    primary+status+sample+
     '<div class="summary-box">'+esc(summaryText())+'</div>'+
     '<div class="navrow" style="justify-content:center">'+
       '<a class="btn navy" id="dlJson" download="'+base+'.json" href="#">⬇ '+esc(t("dlJson"))+'</a>'+
@@ -1285,21 +1416,30 @@ function stepFinal(host){
       '<button type="button" class="btn ghost" id="newBtn">'+esc(t("newExam"))+'</button>'+
     '</div></section>';
   host.innerHTML=html;
-  /* Build the real files now, so every download is a plain link the
-     browser/webview can save on a direct tap (no scripted click). */
-  try{
-    var both=document.getElementById("dlPdfBoth");
-    if(both) both.href=blobUrl(examPdfBlob("both"));
-    var q=document.getElementById("dlPdfQ");
-    if(q) q.href=blobUrl(examPdfBlob("qp"));
-    var ms=document.getElementById("dlPdfMs");
-    if(ms) ms.href=blobUrl(examPdfBlob("ms"));
-  }catch(e){ /* summary + JSON/TXT below still work */ }
+  /* Sample-list PDFs are built only for the hosted-prototype fallback,
+     never as the final product when the local builder can run. */
+  if(b.status==="unavailable"){
+    try{
+      var both=document.getElementById("dlPdfBoth");
+      if(both) both.href=blobUrl(examPdfBlob("both"));
+      var q=document.getElementById("dlPdfQ");
+      if(q) q.href=blobUrl(examPdfBlob("qp"));
+      var ms=document.getElementById("dlPdfMs");
+      if(ms) ms.href=blobUrl(examPdfBlob("ms"));
+    }catch(e){ /* summary + JSON/TXT below still work */ }
+  }
+  if(b.status==="done"&&b.zipBlob){
+    document.getElementById("dlZipAgain").href=blobUrl(b.zipBlob);
+  }
   document.getElementById("dlJson").href=blobUrl(new Blob([JSON.stringify(manifest(),null,2)],{type:"application/json;charset=utf-8"}));
   document.getElementById("dlTxt").href=blobUrl(new Blob(["\ufeff"+summaryText()],{type:"text/plain;charset=utf-8"}));
   Array.prototype.forEach.call(host.querySelectorAll("a[download]"),function(a){
     a.addEventListener("click",function(){ toast(t("dlStarted")); });
   });
+  var buildBtn=document.getElementById("buildBtn");
+  if(buildBtn) buildBtn.addEventListener("click",startBuild);
+  var rebuildBtn=document.getElementById("rebuildBtn");
+  if(rebuildBtn) rebuildBtn.addEventListener("click",startBuild);
   document.getElementById("copyBtn").addEventListener("click",function(){
     var txt=summaryText();
     if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -1309,6 +1449,75 @@ function stepFinal(host){
   document.getElementById("editBtn").addEventListener("click",function(){ state.finished=false; go(6); });
   document.getElementById("newBtn").addEventListener("click",resetAll);
 }
+/* POST the picks to the local builder (server.py, same origin) and
+   download the CIE_PACK.zip it returns — real PDFs cut from the source
+   papers by cambridge_question_pack.py. The sample selection-list PDF
+   is only a fallback when /api/build is not there at all (hosted
+   prototype); a build failure on a live server shows its error. */
+function startBuild(){
+  if(state.build.status==="building") return;
+  state.build={status:"building",error:"",zipBlob:null};
+  render();
+  function unavailable(msg){
+    state.build={status:"unavailable",error:msg||"",zipBlob:null};
+    render();
+    toast(t("unavailableT"));
+    /* Fall back to the clearly-labelled sample list, and start its
+       download; the labelled link stays on screen if the browser
+       blocks the automatic one. */
+    var link=document.getElementById("dlPdfBoth")||document.getElementById("dlPdfQ");
+    if(link&&link.href&&link.href.indexOf("blob:")===0){
+      triggerDownload(link.href,link.getAttribute("download")||"sample-selection-list.pdf");
+    }
+    var st=document.querySelector(".build-status");
+    if(st) st.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  function failed(msg){
+    state.build={status:"error",error:msg||t("buildFailedGeneric"),zipBlob:null};
+    render();
+    var st=document.querySelector(".build-status");
+    if(st) st.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  fetch("/api/build",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/zip, application/json"},
+    body:JSON.stringify(buildPayload())
+  }).then(function(resp){
+    var ct=(resp.headers.get("content-type")||"").toLowerCase();
+    if(resp.ok&&ct.indexOf("application/json")<0){
+      return resp.blob().then(function(blob){
+        return blob.slice(0,2).arrayBuffer().then(function(buf){
+          var bytes=new Uint8Array(buf);
+          var isZip=blob.size>0&&bytes.length===2&&bytes[0]===0x50&&bytes[1]===0x4b; /* "PK" */
+          if(!isZip){ unavailable(""); return; } /* e.g. hosted page HTML, not a builder */
+          state.build={status:"done",error:"",zipBlob:blob};
+          render();
+          var url=URL.createObjectURL(blob);
+          triggerDownload(url,"CIE_PACK.zip");
+          setTimeout(function(){ try{URL.revokeObjectURL(url);}catch(e){} },60000);
+          toast(t("buildDone"));
+        });
+      });
+    }
+    return resp.text().then(function(txt){
+      var data=null;
+      try{ data=JSON.parse(txt); }catch(e){}
+      var msg=data&&(data.error||data.message||data.detail);
+      if(msg&&typeof msg!=="string") msg=JSON.stringify(msg);
+      if(resp.status===404||resp.status===405||resp.status===501){
+        unavailable(msg||"");            /* no builder at this address */
+      }else if(!resp.ok){
+        failed(msg||(t("buildFailedGeneric")+" (HTTP "+resp.status+")"));
+      }else if(msg){
+        failed(msg);                     /* 200 with a JSON error */
+      }else{
+        unavailable("");                 /* 200 JSON but no ZIP: not a builder */
+      }
+    });
+  }).catch(function(){
+    unavailable("");                     /* network error: no local server */
+  });
+}
 function fallbackCopy(txt){
   var ta=document.createElement("textarea");
   ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
@@ -1317,12 +1526,13 @@ function fallbackCopy(txt){
   document.body.removeChild(ta);
 }
 
-/* -------- final PDF, generated in the browser --------
+/* -------- sample selection-list PDF (hosted-prototype fallback only) --------
    Pages are drawn on canvas (so Arabic shaping is the browser's own,
    in Dubai / Naskh) and embedded as JPEGs in a hand-built PDF.
-   Content: the chosen questions in order with each source paper —
-   the Cambridge question text itself comes from the Python programme
-   once linked, and the PDF says so in its footer. */
+   Content: the chosen questions in order with each source paper.
+   This is NOT the final product: the real questions are cut from the
+   source papers by cambridge_question_pack.py via /api/build, and the
+   sample PDF says so in its footer. */
 var PDF_W=1240, PDF_H=1754;
 function pdfFont(weight,size){
   return weight+" "+size+'px Dubai,"Sahel Naskh","Noto Naskh Arabic","IBM Plex Sans Arabic","IBM Plex Sans",sans-serif';
@@ -1417,8 +1627,8 @@ function drawPdfPage(pg,pageNo,pageCount){
   /* footer */
   x.strokeStyle="#d3dee6"; x.beginPath(); x.moveTo(60,PDF_H-118); x.lineTo(PDF_W-60,PDF_H-118); x.stroke();
   x.fillStyle="#5b7284"; x.font=pdfFont(400,23); x.textAlign="center";
-  x.fillText(fitText(x,ar?"قائمة الأسئلة المختارة ومصادرها — نص الأسئلة من أوراق كامبردج يُبنى عند ربط برنامج البايثون."
-                        :"Chosen questions with their sources — Cambridge question text is built once the Python programme is linked.",PDF_W-140),PDF_W/2,PDF_H-82);
+  x.fillText(fitText(x,ar?"قائمة اختيارات نموذجية ومصادرها — شغّل CIE PACK محليًا (server.py) لبناء أسئلة كامبردج الحقيقية."
+                        :"Sample selection list with sources — run CIE PACK locally (server.py) to build the real Cambridge questions.",PDF_W-140),PDF_W/2,PDF_H-82);
   x.font=pdfFont(500,24);
   x.fillText(pageNo+" / "+pageCount,PDF_W/2,PDF_H-44);
   return c.toDataURL("image/jpeg",0.92);
@@ -1464,6 +1674,9 @@ function manifest(){
     createdAt:new Date().toISOString(),
     includeMarkScheme:state.answers!=="no",
     markSchemeSeparatePdf:state.answers==="separate",
+    includeAnswers:state.answers!=="no",
+    answersMode:state.answers,
+    selections:buildSelections(),
     totalPicks:state.tray.length,
     questions:state.tray.map(function(item,i){
       var s=subjectByCode(item.subjectCode),se=seasonById(item.seasonId);
@@ -1730,7 +1943,7 @@ function openAnswersModal(){
         });
         document.getElementById("modalCancel").addEventListener("click",close);
         document.getElementById("modalConfirm").addEventListener("click",function(){
-          close(); state.finished=true; state.mode="manual"; render();
+          close(); state.build={status:"idle",error:"",zipBlob:null}; state.finished=true; state.mode="manual"; render();
           document.getElementById("panelHost").scrollIntoView({behavior:"smooth",block:"start"});
         });
         document.getElementById("modalConfirm").focus();
