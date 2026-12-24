@@ -444,11 +444,15 @@ a.pdf-card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .pdf-card.ms .dl-cta{background:var(--teal)}
 a.btn{text-decoration:none}
 .dl-note{color:var(--muted);font-size:13px;line-height:1.75;text-align:center;margin:14px auto 0;max-width:640px}
-button.build-card{width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;border-color:var(--teal);background:var(--teal-soft);margin:24px 0 4px}
+.build-card{width:100%;text-align:start;font:inherit;color:inherit;border-color:var(--teal);background:var(--teal-soft);margin:24px 0 4px;box-sizing:border-box}
+button.build-card{cursor:pointer}
 button.build-card:hover:not(:disabled){border-color:var(--teal);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
-button.build-card:disabled{opacity:.75;cursor:wait}
 button.build-card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .build-card .fic{background:var(--crimson);color:#fff}
+.build-card .build-meta{display:block;color:var(--ink);font-weight:700;margin-bottom:2px}
+.build-card .build-msg{display:block}
+.build-card .building-cta{display:grid;place-items:center}
+.build-card .building-cta .spinner{display:block;margin:0;border-color:rgba(255,255,255,.35);border-top-color:#fff}
 .build-status{display:flex;gap:13px;align-items:flex-start;border:1.5px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:16px 0 4px;line-height:1.75;font-size:14.5px;text-align:start}
 .build-status b{display:block;font-size:15.5px;margin-bottom:2px}
 .build-status .msg{color:var(--muted);word-break:break-word;white-space:pre-wrap}
@@ -869,7 +873,6 @@ var STR={
   unavailableT:"الخادم المحلي غير متاح هنا — دي نسخة العرض المستضافة",
   unavailableS:"ملقيناش خدمة البناء (/api/build) على نفس العنوان، فمش هنقدر نقص الأسئلة من مصادرها هنا. شغّل البرنامج محليًا بأمر CIE PACK عشان تبني PDF الأسئلة الحقيقية. البديل اللي تحت نموذجي لقائمة الاختيارات فقط.",
   sampleT:"بديل نموذجي فقط — قائمة اختيارات، بدون نص الأسئلة",
-  localHint:"أنت على العنوان المحلي، فالبناء هيتم ببرنامج البايثون من أوراق المصدر الأصلية.",
   hostedHint:"لو دي نسخة العرض المستضافة ومفيش server.py شغال، زر البناء هيكتشف ده ويعرض لك البديل النموذجي الموسوم بوضوح.",
   dlJson:"تنزيل ملف JSON للبرنامج",dlTxt:"تنزيل ملخص نصي",copy:"نسخ الملخص",copied:"تم نسخ الملخص",
   newExam:"بدء امتحان جديد",editSel:"تعديل الاختيارات",
@@ -1036,7 +1039,6 @@ var STR={
   unavailableT:"No local server here — this is the hosted prototype",
   unavailableS:"The build service (/api/build) was not found at this address, so questions cannot be cut from their sources here. Run the programme locally with the CIE PACK command to build the real questions PDF. The fallback below is a sample selection list only.",
   sampleT:"Sample fallback only — selection list, no question text",
-  localHint:"You are on the local address, so the Python programme will build from the original source papers.",
   hostedHint:"If this is the hosted prototype with no server.py running, the build button will detect that and show the clearly-labelled sample fallback.",
   dlJson:"Download JSON for the programme",dlTxt:"Download text summary",copy:"Copy summary",copied:"Summary copied",
   newExam:"Start a new exam",editSel:"Edit selections",
@@ -2379,10 +2381,7 @@ function stepFinal(host){
   var base=examFileBase();
   var b=state.build;
   var status="";
-  if(b.status==="building"){
-    status='<div class="build-status" role="status"><span class="spinner sm" aria-hidden="true"></span>'+
-      '<span><b>'+esc(t("building"))+'</b><span class="msg">'+esc(t("buildingS"))+'</span></span></div>';
-  }else if(b.status==="done"){
+  if(b.status==="done"){
     status='<div class="build-status ok" role="status"><span aria-hidden="true" style="font-size:20px">✓</span>'+
       '<span><b>'+esc(t("buildDone"))+'</b><span class="msg">'+esc(t("buildDoneS"))+'</span></span></div>';
   }else if(b.status==="error"){
@@ -2401,13 +2400,23 @@ function stepFinal(host){
       '<span class="dl-cta">'+esc(t("buildAgain"))+'</span></a></div>'+
       '<div class="navrow" style="justify-content:center;margin-top:12px">'+
       '<button type="button" class="btn ghost" id="rebuildBtn">'+esc(t("rebuild"))+'</button></div>';
+  }else if(b.status==="building"){
+    /* One unified banner while building: title, spinner, pick count,
+       answers choice, and the downloading/cutting + keep-page-open
+       explanation — no second status banner, no local-address line. */
+    primary='<div class="pdf-card build-card" role="status" aria-live="polite">'+
+      '<span class="fic">ZIP</span><span><b>'+esc(t("building"))+'</b>'+
+      '<span class="build-meta">'+state.tray.length+" "+esc(t("totalQ"))+" · "+esc(ansLbl)+
+      ' · <span class="ltr">CIE_PACK.zip</span></span>'+
+      '<span class="build-msg">'+esc(t("buildingS"))+'</span></span>'+
+      '<span class="dl-cta building-cta"><span class="spinner sm" aria-hidden="true"></span></span></div>';
   }else{
-    primary='<button type="button" class="pdf-card build-card" id="buildBtn" '+(b.status==="building"?"disabled":"")+'>'+
-      '<span class="fic">ZIP</span><span><b>'+esc(b.status==="building"?t("building"):
+    primary='<button type="button" class="pdf-card build-card" id="buildBtn">'+
+      '<span class="fic">ZIP</span><span><b>'+esc(
         (b.status==="error"||b.status==="unavailable")?t("buildRetry"):t("buildZip"))+'</b>'+
       '<span>'+esc(t("buildZipS"))+" · "+state.tray.length+" "+esc(t("totalQ"))+" · "+esc(ansLbl)+'</span></span>'+
-      '<span class="dl-cta">'+(b.status==="building"?'<span class="spinner sm" aria-hidden="true" style="display:inline-block;vertical-align:-6px"></span>':"⬇ CIE_PACK.zip")+'</span></button>'+
-      '<p class="dl-note">'+esc(isLocalHost()?t("localHint"):t("hostedHint"))+'</p>';
+      '<span class="dl-cta">⬇ CIE_PACK.zip</span></button>'+
+      (isLocalHost()?"":'<p class="dl-note">'+esc(t("hostedHint"))+'</p>');
   }
   var sample="";
   if(b.status==="unavailable"){
