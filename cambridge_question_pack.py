@@ -2847,7 +2847,11 @@ def segments_between(doc, start, nxt):
                          last_content_y(doc[pno], top) + 12)
             segments.append((pno, top, bottom))
     elif nxt["page"] == p0:
-        segments.append((p0, top0, nxt["y"] - GAP))
+        # Trim the blank tail below the last printed content (MCQ options,
+        # diagram or writing lines) so short questions pack onto one page
+        # instead of carrying a large empty area to the next question.
+        bottom = min(nxt["y"] - GAP, last_content_y(doc[p0], top0) + 12)
+        segments.append((p0, top0, max(bottom, top0 + 12)))
     else:
         segments.append((p0, top0, min(content_bottom(doc[p0]), last_content_y(doc[p0], top0) + 12)))
         for p in range(p0 + 1, nxt["page"]):
@@ -2859,7 +2863,9 @@ def segments_between(doc, start, nxt):
         # lead-in and belongs at the top of the next question instead
         top_of_next = content_top(doc[nxt["page"]])
         if nxt["y"] - GAP - top_of_next > MIN_TAIL:
-            segments.append((nxt["page"], top_of_next, nxt["y"] - GAP))
+            bottom = min(nxt["y"] - GAP,
+                         last_content_y(doc[nxt["page"]], top_of_next) + 12)
+            segments.append((nxt["page"], top_of_next, bottom))
     # drop slivers that carry nothing
     return [s for s in segments if s[2] - s[1] > 12]
 
@@ -3343,6 +3349,7 @@ PAGE_MARGIN_X = 22.0
 PAGE_MARGIN_TOP = 58.0      # clear of the header page number (bottom 51.4)
 PAGE_MARGIN_BOTTOM = 20.0
 BETWEEN_QUESTIONS = 16.0        # one blank line between two questions
+BOTTOM_KEEP = 85.0              # ~3 cm kept clear at the foot of a page
 
 
 class A4Pages:
@@ -3419,6 +3426,30 @@ class A4Pages:
         self.page.show_pdf_page(rect, block, index)
         self.y += draw_height + BETWEEN_QUESTIONS
         return self.page.number + 1
+
+    def add_question(self, block, top_gap=None):
+        """
+        Place a whole question, keeping its pieces together.
+
+        If the complete question (stem, diagram/graph and options) fits in
+        the space left while keeping ~3 cm clear at the foot of the page,
+        it stays on this page. Otherwise the whole question moves to the
+        next page, so a diagram is never split from its options. A question
+        taller than one page is placed piece by piece as before.
+        """
+        heights = [self.drawn(block, i)[1] for i in range(len(block))]
+        total = sum(heights) + BETWEEN_QUESTIONS * max(0, len(heights) - 1)
+        limit = A4_HEIGHT - PAGE_MARGIN_BOTTOM
+        if (self.page is not None and self.y > PAGE_MARGIN_TOP
+                and total <= self.height
+                and self.y + total + BOTTOM_KEEP > limit):
+            self.new_page()
+        first = None
+        for index in range(len(block)):
+            placed = self.add(block, index, top_gap if index == 0 else None)
+            if first is None:
+                first = placed
+        return first
 
 
 def add_block(out, block_doc, title, sub):
@@ -4273,12 +4304,7 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
         for q, part in spec["questions"]:
             block = spec["q_blocks"][(q, part)]
             top_gap = (spec.get("q_tops") or {}).get((q, part))
-            first_page = None
-            for index in range(len(block)):
-                placed = pages.add(block, index,
-                                   top_gap if index == 0 else None)
-                if first_page is None:
-                    first_page = placed
+            first_page = pages.add_question(block, top_gap)
             index_rows.append((spec["code"], selection_label(q, part),
                                first_page + 1, spec["short"]))
 
