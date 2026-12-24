@@ -52,8 +52,20 @@ main.wrap{padding-bottom:8px}
 header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
 .top-in{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.crest{width:36px;height:36px;flex:0 0 auto;border-radius:10px;background:linear-gradient(145deg,var(--navy2),var(--navy));display:grid;place-items:center;box-shadow:var(--shadow-sm)}
-.crest svg{width:20px;height:20px}
+.crest{width:70px;height:54px;flex:0 0 auto;border-radius:15px;background:linear-gradient(145deg,var(--navy2),var(--navy));display:grid;place-items:center;box-shadow:var(--shadow-sm);overflow:hidden}
+.crest svg{width:64px;height:50px;overflow:visible}
+.logo-book{transform-origin:36px 30px;animation:logoFloat 3.8s ease-in-out infinite}
+.logo-lens{transform-origin:47px 25px;animation:logoScan 3.8s ease-in-out infinite}
+.logo-shadow{transform-origin:36px 49px;animation:logoShadow 3.8s ease-in-out infinite}
+.logo-line{animation:logoLine 3.8s ease-in-out infinite}
+.logo-line.d1{animation-delay:.35s}.logo-line.d2{animation-delay:.7s}.logo-line.d3{animation-delay:1.05s}
+.logo-spark{transform-origin:center;animation:logoSpark 3.8s ease-in-out infinite}
+@keyframes logoFloat{0%,100%{transform:translateY(1.2px) rotate(-.6deg)}50%{transform:translateY(-2px) rotate(.6deg)}}
+@keyframes logoScan{0%,100%{transform:translate(-7px,2px) rotate(-5deg)}45%{transform:translate(3px,-2.5px) rotate(4deg)}70%{transform:translate(5px,1px) rotate(2deg)}}
+@keyframes logoShadow{0%,100%{transform:scaleX(1);opacity:.32}50%{transform:scaleX(.82);opacity:.18}}
+@keyframes logoLine{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes logoSpark{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.logo-book,.logo-lens,.logo-shadow,.logo-line,.logo-spark{animation:none!important}}
 .brand h1{font-size:19px;margin:0;line-height:1.25;font-weight:700}
 .brand p{margin:1px 0 0;color:var(--muted);font-size:13px}
 .top-actions{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -435,6 +447,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px
   .wrap{padding:0 14px}
   .top-in{gap:10px}
   .brand h1{font-size:16.5px}
+  .crest{width:58px;height:46px;border-radius:13px}
+  .crest svg{width:54px;height:42px}
   .top-actions{gap:7px;margin-inline-start:0;flex:1 1 100%;min-width:0;max-width:100%}
   .top-actions>*{min-width:0}
   .lang-toggle button{padding:7px 12px}
@@ -467,12 +481,57 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px
 <header class="top">
   <div class="wrap top-in">
     <div class="brand">
-      <div class="crest" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#e8c766" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6l7-3z"/><path d="M8.5 12.2l2.4 2.4 4.6-4.9"/></svg>
+      <div class="crest" role="img" aria-label="CIE PACK — open book with a magnifying glass">
+        <svg viewBox="0 0 72 56" fill="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="logoRing" x1="34" y1="12" x2="60" y2="38" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#35b5b3"/><stop offset=".55" stop-color="#e8c766"/><stop offset="1" stop-color="#e0576e"/>
+            </linearGradient>
+            <linearGradient id="logoPageL" x1="8" y1="12" x2="36" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9ecec"/>
+            </linearGradient>
+            <linearGradient id="logoPageR" x1="64" y1="12" x2="36" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3e3b8"/>
+            </linearGradient>
+          </defs>
+          <ellipse class="logo-shadow" cx="36" cy="49" rx="24" ry="3.2" fill="#04121e"/>
+          <g class="logo-book">
+            <!-- cover peeking out behind the pages -->
+            <path d="M36 13.5C28.5 8.8 18.5 7.6 7 10.5v32c11.5-2.9 21.5-1.7 29 3 7.5-4.7 17.5-5.9 29-3v-32c-11.5-2.9-21.5-1.7-29 3z" fill="#0e7c7b"/>
+            <path d="M36 13.5C28.5 8.8 18.5 7.6 7 10.5v32c11.5-2.9 21.5-1.7 29 3V13.5z" fill="#16405e" opacity=".55"/>
+            <!-- open pages -->
+            <path d="M36 16.2C29.4 12 20.4 11 10 13.4v26.2c10.4-2.4 19.4-1.4 26 2.8V16.2z" fill="url(#logoPageL)"/>
+            <path d="M36 16.2c6.6-4.2 15.6-5.2 26-2.8v26.2c-10.4-2.4-19.4-1.4-26 2.8V16.2z" fill="url(#logoPageR)"/>
+            <!-- yellow spine -->
+            <path d="M36 15v28.4" stroke="#e8c766" stroke-width="3.4" stroke-linecap="round"/>
+            <!-- page lines: questions waiting to be found -->
+            <g stroke="#0e7c7b" stroke-width="2.1" stroke-linecap="round">
+              <path class="logo-line" d="M15 20.5c5.5-1.1 10.8-.8 15.5 1"/>
+              <path class="logo-line d1" d="M15 26.5c5.5-1.1 10.8-.8 15.5 1"/>
+              <path class="logo-line d2" d="M15 32.5c4.4-.9 8.7-.8 12.6.3"/>
+            </g>
+            <g stroke="#a6192e" stroke-width="2.1" stroke-linecap="round" opacity=".8">
+              <path class="logo-line d1" d="M57 20.5c-5.5-1.1-10.8-.8-15.5 1"/>
+              <path class="logo-line d2" d="M57 26.5c-5.5-1.1-10.8-.8-15.5 1"/>
+              <path class="logo-line d3" d="M57 32.5c-4.4-.9-8.7-.8-12.6.3"/>
+            </g>
+          </g>
+          <circle class="logo-spark" cx="10" cy="8" r="1.8" fill="#e8c766"/>
+          <circle class="logo-spark" cx="63" cy="7" r="1.4" fill="#35b5b3" style="animation-delay:1.4s"/>
+          <!-- magnifying glass scanning the book -->
+          <g class="logo-lens">
+            <path d="M56.5 34.5 65 43" stroke="#e8c766" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M56.5 34.5 65 43" stroke="#b98a1d" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0 9 20" opacity=".55"/>
+            <circle cx="47" cy="25" r="13.5" fill="rgba(255,255,255,.16)"/>
+            <circle cx="47" cy="25" r="13.5" stroke="url(#logoRing)" stroke-width="4"/>
+            <path d="M39.5 17.5a10 10 0 0 1 5-3.4" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+            <text x="47" y="31.5" text-anchor="middle" font-family="Dubai, 'IBM Plex Sans', sans-serif" font-size="17" font-weight="700" fill="#a6192e">Q</text>
+          </g>
+        </svg>
       </div>
       <div>
         <h1 id="brandTitle">منشئ امتحان كامبردج المجمع</h1>
-        <p id="brandSub" class="ltr">Cambridge Exam Builder</p>
+        <p id="brandSub" class="ltr">CIE PACK · Cambridge Exam Builder</p>
       </div>
     </div>
     <div class="top-actions">
@@ -638,7 +697,7 @@ var SAMPLE_CACHE=[
 /* ---------------- i18n ---------------- */
 var STR={
  ar:{
-  brand:"منشئ امتحان كامبردج المجمع",brandSub:"Cambridge Exam Builder",quit:"خروج",
+  brand:"منشئ امتحان كامبردج المجمع",brandSub:"CIE PACK · Cambridge Exam Builder",quit:"خروج",
   update:"تحديث البرنامج",updating:"جارٍ التحديث…",updateReloading:"تم التحديث — جارٍ إعادة التحميل…",
   updateNeedsLocal:"التحديث محتاج برنامج البايثون شغال محليًا (server.py) — دي نسخة العرض المستضافة، فمفيش تحديث من هنا. شغّل البرنامج محليًا بأمر CIE PACK ودوس «تحديث البرنامج»، وهينزل أحدث نسخة ويعيد تشغيل نفسه من غير ما تقفل التيرمنال وتفتحه.",
   updateFailed:"معرفناش نحدّث البرنامج. جرّب تاني، ولو فضلت المشكلة ابعت صورة نافذة التشغيل.",
@@ -795,7 +854,7 @@ var STR={
   foot:"عند التشغيل محليًا عبر server.py بيتحقق برنامج cambridge_question_pack.py من مواقع الأوراق قبل كل خطوة — السنوات والمواسم والأوراق الموجودة فعلًا بس — وبيقرأ تفاصيل كل ورقة وأجزاء أسئلتها من مصدرها وبيبني الأسئلة الحقيقية منها؛ نسخة العرض المستضافة بتعرض بيانات نموذجية موسومة كده، والكاش هنا بيانات عرض."
  },
  en:{
-  brand:"Cambridge Exam Builder",brandSub:"منشئ امتحان كامبردج المجمع",quit:"Quit",
+  brand:"Cambridge Exam Builder",brandSub:"CIE PACK · منشئ امتحان كامبردج المجمع",quit:"Quit",
   update:"Update programme",updating:"Updating…",updateReloading:"Updated — reloading…",
   updateNeedsLocal:"Updating needs the Python programme running locally (server.py) — this is the hosted prototype, so there is nothing to update from here. Run the programme locally with the CIE PACK command and tap “Update programme”: it downloads the newest version and restarts itself, no closing and reopening the terminal.",
   updateFailed:"Could not update the programme. Try again, and if it keeps failing send a photo of the terminal window.",
