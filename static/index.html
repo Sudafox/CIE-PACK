@@ -183,6 +183,18 @@ header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);backgroun
 .qbtn.partial{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
 .qbtn.range-start{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
 .qbtn .ord{position:absolute;top:-9px;inset-inline-end:-7px;background:var(--crimson);color:#fff;min-width:24px;height:24px;border-radius:999px;display:grid;place-items:center;font-size:12.5px;border:2px solid var(--surface);padding:0 5px}
+.qcard{position:relative}
+.qcard .qbtn{width:100%;height:100%;padding-top:22px}
+.qeye{position:absolute;top:6px;inset-inline-start:6px;z-index:2;width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;transition:.15s;padding:0}
+.qeye svg{width:17px;height:17px}
+.qeye:hover{border-color:var(--teal);color:var(--teal);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.qcard.marked .qeye{border-color:var(--gold);background:var(--gold-soft);color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.qcard.marked .qeye:hover{border-color:var(--crimson);color:var(--crimson)}
+.part-picker .pp-eye{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--teal);background:var(--surface);color:var(--teal);border-radius:11px;padding:8px 14px;font-weight:700;font-size:13.5px;min-height:40px}
+.part-picker .pp-eye svg{width:16px;height:16px}
+.part-picker .pp-eye:hover{background:var(--teal);color:#fff}
+.part-picker .pp-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.part-picker .pp-head h4{margin:0}
 .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:14px 2px 0}
 .legend i{width:14px;height:14px;border-radius:4px;display:inline-block;vertical-align:-2px;margin-inline-end:6px;border:1.5px solid var(--line)}
 .legend i.s{background:var(--teal);border-color:var(--teal)}
@@ -330,6 +342,36 @@ header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);backgroun
 .modal .m-icon svg{width:24px;height:24px}
 .modal h3{margin:0 0 8px;font-size:25px;line-height:1.35}
 .modal p{color:var(--muted);line-height:1.8;margin:0 0 20px}
+/* question preview */
+.modal.preview{max-width:940px;padding:clamp(18px,3vw,30px)}
+.pv-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.pv-head .m-icon{margin:0;flex:0 0 auto;background:var(--teal-soft)}
+.pv-head .pv-titles{flex:1 1 auto;min-width:0}
+.pv-head h3{margin:0 0 3px;font-size:clamp(21px,3vw,27px)}
+.pv-src{color:var(--muted);font-size:14px;line-height:1.7}
+.pv-close{flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:17px;color:var(--muted)}
+.pv-close:hover{border-color:var(--crimson);color:var(--crimson)}
+.pv-viewport{border:1.5px solid var(--line);border-radius:16px;background:var(--surface2);overflow:auto;max-height:62vh;min-height:240px;display:grid;place-items:center}
+.pv-viewport.has-img{display:block;background:#fff}
+.pv-viewport img{display:block;width:100%;height:auto;cursor:zoom-in}
+.pv-viewport img.zoomed{max-width:none;cursor:zoom-out}
+.pv-loading{text-align:center;padding:38px 20px;width:100%}
+.pv-loading .loading-orbit{width:72px;height:72px;margin-bottom:16px}
+.pv-loading .loading-orbit .core{width:42px;height:42px;border-radius:13px}
+.pv-loading h4{margin:0 0 6px;font-size:20px}
+.pv-loading p{margin:0 auto 18px;max-width:480px}
+.pv-error{padding:26px 22px;text-align:center;width:100%}
+.pv-error .dic{width:46px;height:46px;margin:0 auto 13px;border-radius:14px;background:var(--crimson-soft);color:var(--crimson);display:grid;place-items:center;font-weight:800;font-size:20px}
+.pv-error h4{margin:0 0 7px;font-size:20px}
+.pv-error p{margin:0 auto;max-width:540px}
+.pv-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.pv-zoom{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.pv-zoom button{width:40px;height:40px;border:0;border-radius:9px;background:transparent;font-size:18px;font-weight:700;color:var(--ink);display:grid;place-items:center}
+.pv-zoom button:hover:not(:disabled){background:var(--surface);color:var(--teal)}
+.pv-zoom button:disabled{opacity:.35;cursor:not-allowed}
+.pv-zoom .pv-pct{min-width:58px;text-align:center;font-weight:700;font-size:14px}
+.pv-bar .spacer{flex:1}
+.pv-add.added{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
 .opt{display:flex;gap:13px;align-items:flex-start;width:100%;text-align:start;border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:16px 18px;margin-bottom:11px;transition:.15s;min-height:64px}
 .opt:hover{border-color:var(--teal)}
 .opt.sel{border-color:var(--crimson);background:var(--crimson-soft)}
@@ -396,7 +438,10 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px
   .toast{top:196px}
   .hero{padding-top:20px}
   .stat{min-width:88px;padding:10px 12px}
-  .qgrid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}
+  .qgrid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+  .pv-viewport{max-height:56vh;min-height:200px}
+  .pv-bar .btn{flex:1 1 auto;justify-content:center}
+  .pv-head .m-icon{display:none}
   .q-summary .src{text-align:start;margin-inline-start:0}
   .tray{padding:14px 15px;border-radius:18px}
   .tray.slim{padding:11px 15px}
@@ -478,6 +523,12 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 18px 30px
                          parsed from the source paper by the Python
                          programme; the sample is only a labelled
                          fallback when that API is not there.
+     question preview   -> the eye on each question card opens
+                         GET /api/preview?subject=0620&paper=22
+                             &session=M%2FJ&year=2024&question=2
+                         which returns the question cropped from the
+                         source paper as an image. Hosted prototype:
+                         labelled error (preview needs local Python).
    The exported JSON manifest mirrors what the Python pack builder
    consumes: ordered questions + qp/ms file codes + mark-scheme flag.
    ===================================================================== */
@@ -611,7 +662,7 @@ var STR={
   questions:"سؤال",marks:"درجة",minutes:"دقيقة",
   component:"المكوّن",variant:"المتغير",
   kindWritten:"تحريري",kindPractical:"عملي",kindOral:"شفهي",kindAlt:"بديل العملي",
-  s5t:"اختر الأسئلة",s5s:"اختر سؤالًا كاملًا أو نطاقًا مثل 1–5. خيار «جزء من سؤال» أو «جزء فرعي» بيظهر بس لو السؤال له أجزاء حقيقية في الورقة نفسها. الرقم الأحمر هو ترتيب الاختيار في امتحانك.",
+  s5t:"اختر الأسئلة",s5s:"اختر سؤالًا كاملًا أو نطاقًا مثل 1–5، واضغط زر العين على أي سؤال عشان تشوفه Preview زي ما هو في الورقة قبل ما تعلم عليه. خيار «جزء من سؤال» أو «جزء فرعي» بيظهر بس لو السؤال له أجزاء حقيقية في الورقة نفسها. الرقم الأحمر هو ترتيب الاختيار في امتحانك.",
   totalInPaper:"سؤالًا في هذه الورقة كلها",
   readingPaper:"جارٍ قراءة تفاصيل الورقة الحقيقية…",
   readingPaperS:"برنامج البايثون بيحمّل ورقة الأسئلة من مصدرها وبيقرأ عدد الأسئلة وأجزاء كل سؤال، عشان خيار «جزء من سؤال» يظهر بس للأسئلة اللي لها أجزاء فعلًا.",
@@ -634,6 +685,15 @@ var STR={
   qmSub:"جزء فرعي",qmSubS:"مثال: 2a.iii",
   qmRange:"نطاق أسئلة",qmRangeS:"مثال: 1–5",
   legendFree:"متاح للاختيار",legendSel:"مضاف كاملًا",legendPartial:"مضاف منه جزء",
+  preview:"معاينة",previewOf:"معاينة السؤال",previewHint:"العين = معاينة السؤال",
+  previewLoading:"جارٍ تجهيز معاينة السؤال…",
+  previewLoadingS:"برنامج البايثون بيحمّل ورقة المصدر وبيقص السؤال ده منها عشان تشوفه زي ما هو بالظبط.",
+  previewErrorT:"المعاينة غير متاحة هنا",
+  previewNeedsLocal:"المعاينة محتاجة برنامج البايثون شغال محليًا (server.py)، لأنه هو اللي بيقص صورة السؤال من ورقة المصدر عبر /api/preview. دي نسخة العرض المستضافة، فمفيش صورة سؤال حقيقية هنا. شغّل البرنامج محليًا بأمر CIE PACK وهتشتغل المعاينة.",
+  previewFailed:"برنامج البايثون معرفش يجهز صورة السؤال ده من ورقة المصدر. جرّب تاني، أو اقفل المعاينة واختار سؤال تاني.",
+  previewRetry:"إعادة محاولة المعاينة",close:"إغلاق",
+  addToExam:"أضف إلى الامتحان",removeFromExam:"مضاف — اضغط للإزالة",
+  zoomIn:"تكبير",zoomOut:"تصغير",zoomReset:"الحجم الكامل",
   partPickT:"أجزاء السؤال",partPickS:"اضغط أي جزء لإضافته أو إلغائه. يمكنك إضافة أكثر من جزء من نفس السؤال.",
   subPickS:"اختر الجزء أولًا، ثم الجزء الفرعي لإضافته أو إلغائه.",
   partLbl:"الجزء",subLbl:"الجزء الفرعي",
@@ -754,7 +814,7 @@ var STR={
   questions:"questions",marks:"marks",minutes:"minutes",
   component:"Component",variant:"Variant",
   kindWritten:"Written",kindPractical:"Practical",kindOral:"Oral",kindAlt:"Alternative to practical",
-  s5t:"Choose the questions",s5s:"Pick a whole question or a range like 1–5. The “part of a question” and “sub-part” options appear only when a question really has parts in the paper itself. The red number is the pick's order in your exam.",
+  s5t:"Choose the questions",s5s:"Pick a whole question or a range like 1–5, and tap the eye on any question to preview it exactly as it appears in the paper before you mark it. The “part of a question” and “sub-part” options appear only when a question really has parts in the paper itself. The red number is the pick's order in your exam.",
   totalInPaper:"questions in this paper in total",
   readingPaper:"Reading the real paper details…",
   readingPaperS:"The Python programme is downloading the question paper from its source and reading how many questions it has and which parts each question has, so the “part of a question” option appears only for questions that really have parts.",
@@ -777,6 +837,15 @@ var STR={
   qmSub:"Sub-part",qmSubS:"e.g. 2a.iii",
   qmRange:"Question range",qmRangeS:"e.g. 1–5",
   legendFree:"Available to pick",legendSel:"Added whole",legendPartial:"Part added",
+  preview:"Preview",previewOf:"Preview of question",previewHint:"Eye = preview the question",
+  previewLoading:"Preparing the question preview…",
+  previewLoadingS:"The Python programme is downloading the source paper and cutting this question from it, so you see it exactly as printed.",
+  previewErrorT:"Preview is not available here",
+  previewNeedsLocal:"Preview needs the Python programme running locally (server.py) — it cuts the question image from the source paper via /api/preview. This is the hosted prototype, so there is no real question image here. Run the programme locally with the CIE PACK command and preview will work.",
+  previewFailed:"The Python programme could not prepare this question's image from the source paper. Try again, or close the preview and pick another question.",
+  previewRetry:"Retry preview",close:"Close",
+  addToExam:"Add to exam",removeFromExam:"Added — tap to remove",
+  zoomIn:"Zoom in",zoomOut:"Zoom out",zoomReset:"Fit width",
   partPickT:"Parts of question",partPickS:"Tap any part to add or remove it. You can add several parts of the same question.",
   subPickS:"Choose the part first, then the sub-part to add or remove.",
   partLbl:"Part",subLbl:"Sub-part",
@@ -902,7 +971,8 @@ var ICONS={
  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/>',
  dice:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/>',
  folder:'<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
- hand:'<path d="M12 20.5c-4.5-1.8-7-5.2-7-9.5V6l7-2.5L19 6v5c0 4.3-2.5 7.7-7 9.5z"/><path d="M8.8 11.8l2.2 2.2 4.2-4.5"/>'
+ hand:'<path d="M12 20.5c-4.5-1.8-7-5.2-7-9.5V6l7-2.5L19 6v5c0 4.3-2.5 7.7-7 9.5z"/><path d="M8.8 11.8l2.2 2.2 4.2-4.5"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>'
 };
 function icon(name,color,size){
   return '<svg viewBox="0 0 24 24" width="'+(size||20)+'" height="'+(size||20)+'" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';
@@ -1832,11 +1902,16 @@ function stepQuestions(host){
     var disabled=(state.qMode==="part"&&!qParts.length)||
                  (state.qMode==="sub"&&!questionHasSubs(data,q));
     var subLbl=qParts.length?t("partsWord")+" "+qParts.join(" · "):t("wholeOnly");
-    qs+='<button type="button" class="qbtn '+cls+'" data-q="'+q+'" '+(disabled?"disabled":"")+
-      ' aria-pressed="'+(wholeIdx>=0||partial)+'"'+
+    var marked=wholeIdx>=0||partial;
+    qs+='<div class="qcard'+(marked?" marked":"")+'">'+
+      '<button type="button" class="qeye" data-preview="'+q+'"'+
+        ' aria-label="'+esc(t("previewOf"))+" Q"+q+'" title="'+esc(t("preview"))+" Q"+q+'">'+
+        icon("eye","currentColor",17)+'</button>'+
+      '<button type="button" class="qbtn '+cls+'" data-q="'+q+'" '+(disabled?"disabled":"")+
+      ' aria-pressed="'+marked+'"'+
       (disabled?' title="'+esc(state.qMode==="sub"?t("noSubsQ"):t("noPartsQ"))+'"':"")+'>'+
       (wholeIdx>=0?'<span class="ord">'+(wholeIdx+1)+'</span>':"")+
-      "Q"+q+'<small>'+esc(subLbl)+'</small></button>';
+      "Q"+q+'<small>'+esc(subLbl)+'</small></button></div>';
   });
 
   var picker="";
@@ -1845,7 +1920,9 @@ function stepQuestions(host){
     var pqParts=partsForQuestion(data,pq);
     if(state.qMode==="sub") pqParts=pqParts.filter(function(part){ return subsForQuestion(data,pq,part).length>0; });
     if(pqParts.length){
-      picker='<div class="part-picker"><h4>'+esc(t("partPickT"))+" Q"+pq+'</h4>'+
+      picker='<div class="part-picker"><div class="pp-head"><h4>'+esc(t("partPickT"))+" Q"+pq+'</h4>'+
+        '<button type="button" class="pp-eye" data-preview="'+pq+'" aria-label="'+esc(t("previewOf"))+" Q"+pq+'">'+
+        icon("eye","currentColor",16)+esc(t("preview"))+" Q"+pq+'</button></div>'+
         '<p>'+esc(state.qMode==="part"?t("partPickS"):t("subPickS"))+'</p>'+
         '<div class="part-row"><span class="lbl">'+esc(t("partLbl"))+':</span>'+
         pqParts.map(function(part){
@@ -1900,7 +1977,8 @@ function stepQuestions(host){
     '<div class="qgrid">'+qs+'</div>'+
     '<div class="legend"><span><i></i>'+esc(t("legendFree"))+'</span>'+
     '<span><i class="s"></i>'+esc(t("legendSel"))+'</span>'+
-    '<span><i class="p"></i>'+esc(t("legendPartial"))+'</span></div>'+
+    '<span><i class="p"></i>'+esc(t("legendPartial"))+'</span>'+
+    '<span>'+icon("eye","var(--teal)",15)+" "+esc(t("previewHint"))+'</span></div>'+
     picker+quick+
     navHtml(4,t("finishReview"),"review",state.tray.length===0,state.tray.length===0?t("needOne"):"")+
   '</section>';
@@ -1911,6 +1989,12 @@ function stepQuestions(host){
     b.addEventListener("click",function(){
       state.qMode=b.getAttribute("data-qmode");
       state.partPick=null; state.rangeStart=null; render();
+    });
+  });
+  Array.prototype.forEach.call(host.querySelectorAll("[data-preview]"),function(b){
+    b.addEventListener("click",function(e){
+      e.stopPropagation();
+      openQuestionPreview(parseInt(b.getAttribute("data-preview"),10));
     });
   });
   Array.prototype.forEach.call(host.querySelectorAll("[data-q]"),function(b){
@@ -2642,15 +2726,160 @@ function renderTray(){
 }
 
 /* ---------------- modals ---------------- */
-function openModal(html,onMount){
+function openModal(html,onMount,cls,onClose){
   var host=document.getElementById("modalHost");
-  host.innerHTML='<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';
-  function close(){ host.innerHTML=""; document.removeEventListener("keydown",onKey); }
+  host.innerHTML='<div class="overlay" id="overlay"><div class="modal'+(cls?" "+cls:"")+'" role="dialog" aria-modal="true">'+html+'</div></div>';
+  function close(){ host.innerHTML=""; document.removeEventListener("keydown",onKey); if(onClose) onClose(); }
   function onKey(e){ if(e.key==="Escape") close(); }
   document.addEventListener("keydown",onKey);
   document.getElementById("overlay").addEventListener("click",function(e){ if(e.target.id==="overlay") close(); });
   if(onMount) onMount(close);
   return close;
+}
+/* ---------------- question preview (/api/preview) ----------------
+   The eye on a question card (highlighted once the question is
+   marked) opens this modal. Locally, server.py crops the question
+   from the source paper:
+     GET /api/preview?subject=0620&paper=22&session=M%2FJ
+         &year=2024&question=2   -> image of Q2 as printed
+   On the hosted prototype there is no such service, so the modal
+   shows a labelled error instead of a fake image. */
+var previewReq=0;
+function openQuestionPreview(q){
+  var subject=state.subject,year=state.year,season=state.season,paper=state.paper;
+  if(!subject||!year||!season||!paper) return;
+  var srcLine=subjName(subject)+" "+subject.code+" · Paper "+paper.code+" · "+
+    seasonName(season)+" ("+season.tag+") · "+year;
+  var zoom=1,imgUrl=null,req=++previewReq,closed=false;
+
+  openModal(
+    '<div class="pv-head"><div class="m-icon">'+icon("eye","var(--teal)",24)+'</div>'+
+    '<div class="pv-titles"><h3>'+esc(t("preview"))+' — <span class="ltr">Q'+q+'</span></h3>'+
+    '<div class="pv-src">'+esc(srcLine)+'<br><span class="ltr" style="font-size:12.5px;opacity:.85">'+
+      fileCode(subject,year,season,paper.code,"qp")+'</span></div></div>'+
+    '<button type="button" class="pv-close" id="pvClose" aria-label="'+esc(t("close"))+'" title="'+esc(t("close"))+'">✕</button></div>'+
+    '<div class="pv-viewport" id="pvViewport" dir="ltr"></div>'+
+    '<div class="pv-bar">'+
+      '<div class="pv-zoom" role="group" aria-label="Zoom">'+
+        '<button type="button" id="pvZoomOut" aria-label="'+esc(t("zoomOut"))+'" title="'+esc(t("zoomOut"))+'" disabled>−</button>'+
+        '<span class="pv-pct ltr" id="pvPct">100%</span>'+
+        '<button type="button" id="pvZoomIn" aria-label="'+esc(t("zoomIn"))+'" title="'+esc(t("zoomIn"))+'" disabled>+</button>'+
+        '<button type="button" id="pvZoomReset" aria-label="'+esc(t("zoomReset"))+'" title="'+esc(t("zoomReset"))+'" disabled style="font-size:14px">⤢</button>'+
+      '</div><span class="spacer"></span>'+
+      '<button type="button" class="btn" id="pvCancel">'+esc(t("close"))+'</button>'+
+      '<button type="button" class="btn teal pv-add" id="pvAdd"></button>'+
+    '</div>',
+    function(close){
+      var vp=document.getElementById("pvViewport");
+      var addBtn=document.getElementById("pvAdd");
+      function wholeItem(){ return makeItem(subject.code,year,season.id,paper.code,q,q,"Q"+q,"whole"); }
+      function refreshAdd(){
+        var added=trayIndex(wholeItem().key)>=0;
+        addBtn.textContent=(added?"✓ ":"＋ ")+(added?t("removeFromExam"):t("addToExam"))+" — Q"+q;
+        addBtn.classList.toggle("added",added);
+        addBtn.setAttribute("aria-pressed",added);
+      }
+      refreshAdd();
+      addBtn.addEventListener("click",function(){
+        var item=wholeItem(),i=trayIndex(item.key);
+        if(i>=0){ state.tray.splice(i,1); toast(t("removed")+" — Q"+q); }
+        else if(conflicts(item)){ toast(t("overlap")+" (Q"+q+")"); return; }
+        else{ state.tray.push(item); toast(t("added")+" — Q"+q+"  (#"+state.tray.length+")"); }
+        render();       /* question grid + tray behind the modal */
+        refreshAdd();
+      });
+      document.getElementById("pvClose").addEventListener("click",close);
+      document.getElementById("pvCancel").addEventListener("click",close);
+
+      function applyZoom(){
+        var img=vp.querySelector("img");
+        document.getElementById("pvPct").textContent=Math.round(zoom*100)+"%";
+        document.getElementById("pvZoomOut").disabled=!img||zoom<=1;
+        document.getElementById("pvZoomIn").disabled=!img||zoom>=3;
+        document.getElementById("pvZoomReset").disabled=!img||zoom===1;
+        if(img){
+          img.style.width=(zoom*100)+"%";
+          img.classList.toggle("zoomed",zoom>1);
+        }
+      }
+      document.getElementById("pvZoomIn").addEventListener("click",function(){ zoom=Math.min(3,zoom+0.25); applyZoom(); });
+      document.getElementById("pvZoomOut").addEventListener("click",function(){ zoom=Math.max(1,zoom-0.25); applyZoom(); });
+      document.getElementById("pvZoomReset").addEventListener("click",function(){ zoom=1; applyZoom(); vp.scrollTo(0,0); });
+
+      function showLoading(){
+        vp.className="pv-viewport";
+        vp.innerHTML='<div class="pv-loading" role="status" aria-live="polite">'+
+          '<div class="loading-orbit" aria-hidden="true"><span class="core">'+icon("eye","#e8c766",22)+'</span></div>'+
+          '<h4>'+esc(t("previewLoading"))+'</h4><p>'+esc(t("previewLoadingS"))+'</p>'+
+          '<div class="loading-bar" aria-hidden="true"><i></i></div>'+
+          '<div class="loading-dots" aria-hidden="true"><i></i><i></i><i></i></div></div>';
+        applyZoom();
+      }
+      function showError(msg){
+        vp.className="pv-viewport";
+        vp.innerHTML='<div class="pv-error" role="alert"><div class="dic" aria-hidden="true">!</div>'+
+          '<h4>'+esc(t("previewErrorT"))+'</h4><p>'+esc(msg)+'</p>'+
+          '<div class="navrow" style="justify-content:center;margin-top:18px">'+
+          '<button type="button" class="btn primary" id="pvRetry">'+esc(t("previewRetry"))+'</button></div></div>';
+        applyZoom();
+        document.getElementById("pvRetry").addEventListener("click",load);
+      }
+      function showImage(url){
+        vp.className="pv-viewport has-img";
+        vp.innerHTML='<img alt="'+esc(t("previewOf"))+" Q"+q+" — "+esc(srcLine)+'">';
+        var img=vp.querySelector("img");
+        img.addEventListener("click",function(){ zoom=zoom>1?1:2; applyZoom(); });
+        img.addEventListener("error",function(){ if(!closed) showError(t("previewFailed")); });
+        img.src=url;
+        applyZoom();
+      }
+      function load(){
+        var myReq=++previewReq;
+        zoom=1; showLoading();
+        if(location.protocol==="file:"){ showError(t("previewNeedsLocal")); return; }
+        var url="/api/preview?subject="+encodeURIComponent(subject.code)+
+                "&paper="+encodeURIComponent(paper.code)+
+                "&session="+encodeURIComponent(season.tag)+
+                "&year="+encodeURIComponent(year)+
+                "&question="+encodeURIComponent(q);
+        var controller=(typeof AbortController!=="undefined")?new AbortController():null;
+        var timer=controller?setTimeout(function(){ controller.abort(); },120000):null;
+        fetch(url,{method:"GET",headers:{"Accept":"image/*,application/json"},
+                   signal:controller?controller.signal:undefined})
+        .then(function(resp){
+          if(timer) clearTimeout(timer);
+          var type=(resp.headers.get("content-type")||"").toLowerCase();
+          if(resp.ok&&type.indexOf("image/")===0){
+            return resp.blob().then(function(blob){
+              if(closed||myReq!==previewReq) return;
+              if(imgUrl) URL.revokeObjectURL(imgUrl);
+              imgUrl=URL.createObjectURL(blob);
+              showImage(imgUrl);
+            });
+          }
+          return resp.text().then(function(txt){
+            if(closed||myReq!==previewReq) return;
+            var data=null; try{ data=JSON.parse(txt); }catch(e){}
+            var msg=data&&(data.error||data.message||data.detail);
+            if(msg&&typeof msg!=="string") msg=JSON.stringify(msg);
+            /* A JSON error from the local server is a real failure;
+               anything else means no preview service at this address
+               (hosted prototype) — label it as needing local Python. */
+            if(msg&&isLocalHost()) showError(msg+" — "+t("previewFailed"));
+            else showError(t("previewNeedsLocal"));
+          });
+        })
+        .catch(function(){
+          if(timer) clearTimeout(timer);
+          if(closed||myReq!==previewReq) return;
+          showError(isLocalHost()?t("previewFailed"):t("previewNeedsLocal"));
+        });
+      }
+      load();
+      document.getElementById("pvClose").focus();
+    },
+    "preview",
+    function(){ closed=true; previewReq++; if(imgUrl) URL.revokeObjectURL(imgUrl); });
 }
 function openAnswersModal(){
   if(!state.answers) state.answers="separate";
