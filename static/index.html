@@ -206,7 +206,9 @@ header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);backgroun
 .qmodes button{flex:1 1 150px;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 13px;font-weight:700;font-size:14.5px;min-height:54px;color:var(--muted);line-height:1.45}
 .qmodes button small{display:block;font-weight:500;font-size:12px;opacity:.85}
 .qmodes button.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
-.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;padding:12px 6px 4px}
+/* Question order always runs Q1, Q2, Q3… left-to-right, even in Arabic RTL;
+   each card restores the page direction so its Arabic label reads normally. */
+.qgrid{direction:ltr;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;padding:12px 6px 4px}
 .qcard{position:relative;display:flex;flex-direction:column;gap:9px;border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:13px 10px 10px;transition:border-color .15s,background .15s,color .15s,transform .15s,box-shadow .15s}
 .qcard:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
 .qcard.is-disabled:hover{border-color:var(--line);transform:none;box-shadow:none}
@@ -2101,7 +2103,7 @@ function stepQuestions(host){
       ? '<small>'+esc(t("partsWord"))+' <span class="ltr">'+esc(qParts.join(" · "))+'</span></small>'
       : (data.hasParts?'<small>'+esc(t("wholeOnly"))+'</small>':"");
     var marked=wholeIdx>=0||partial;
-    qs+='<div class="qcard'+(cls?" "+cls:"")+(marked?" marked":"")+(disabled?" is-disabled":"")+'">'+
+    qs+='<div class="qcard'+(cls?" "+cls:"")+(marked?" marked":"")+(disabled?" is-disabled":"")+'" dir="'+(isAr()?"rtl":"ltr")+'">'+
       '<button type="button" class="qbtn" data-q="'+q+'" '+(disabled?"disabled":"")+
       ' aria-pressed="'+marked+'" aria-label="Q'+q+'"'+
       (disabled?' title="'+esc(state.qMode==="sub"?t("noSubsQ"):t("noPartsQ"))+'"':"")+'>'+
@@ -2172,7 +2174,7 @@ function stepQuestions(host){
       return '<button type="button" data-qmode="'+m[0]+'" class="'+(state.qMode===m[0]?"on":"")+'" aria-pressed="'+(state.qMode===m[0])+'">'+
         esc(m[1])+'<small class="ltr">'+esc(m[2])+'</small></button>';
     }).join("")+'</div>'+
-    '<div class="qgrid">'+qs+'</div>'+
+    '<div class="qgrid" dir="ltr">'+qs+'</div>'+
     '<div class="legend"><span><i></i>'+esc(t("legendFree"))+'</span>'+
     '<span><i class="s"></i>'+esc(t("legendSel"))+'</span>'+
     '<span><i class="p"></i>'+esc(t("legendPartial"))+'</span></div>'+
