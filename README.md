@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="CIE PACK — Cambridge IGCSE Combined Exam Builder" width="100%">
+  <img src="docs/assets/logo.svg" alt="CIE PACK — Cambridge IGCSE Combined Exam Builder" width="100%">
 </p>
 
 <h1 align="center">CIE PACK</h1>
