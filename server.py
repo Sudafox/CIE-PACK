@@ -70,7 +70,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if self.path.startswith("/api/papers"):
                     year = int(q["year"][0]); session = q["session"][0]
                     papers = avail.papers(subject, year, session)
-                    self.send_json({"subject": subject, "year": year, "session": session, "papers": papers})
+                    self.send_json({"subject": subject, "year": year, "session": session, "papers": papers, "engineVersion": cqp.VERSION})
                 else:
                     years = avail.years(subject)
                     entry = avail.entry(subject)
@@ -78,7 +78,7 @@ class Handler(SimpleHTTPRequestHandler):
                     for y in years:
                         have = entry.get("years", {}).get(str(y), {})
                         data[str(y)] = [s for s in ("F/M", "M/J", "O/N") if have.get(s)]
-                    self.send_json({"subject": subject, "years": years, "sessionsByYear": data})
+                    self.send_json({"subject": subject, "years": years, "sessionsByYear": data, "engineVersion": cqp.VERSION})
             except Exception as e:
                 traceback.print_exc(); self.send_json({"error": e.report() if hasattr(e, "report") else f"{e.__class__.__name__}: {e}"}, 400)
             return
@@ -100,12 +100,17 @@ class Handler(SimpleHTTPRequestHandler):
                 subs = {}
                 for qq, per in (info.get("subs_ok") or {}).items():
                     subs[str(qq)] = {letter: [item[0] for item in found] for letter, found in per.items()}
+                note = cqp.syllabus_note(subject, [year])
                 self.send_json({
                     "subject": subject, "paper": paper, "session": session, "year": year,
                     "title": info.get("title"), "questions": info.get("available") or [],
                     "total": len(info.get("available") or []),
                     "parts": parts, "subs": subs,
                     "hasParts": bool(parts),
+                    "noWhole": info.get("no_whole") or [],
+                    "blocked": [[q, part] for q, part in (info.get("blocked") or [])],
+                    "engineVersion": cqp.VERSION,
+                    "syllabusChangeYear": note[0] if note else None,
                 })
             except Exception as e:
                 traceback.print_exc(); self.send_json({"error": e.report() if hasattr(e, "report") else f"{e.__class__.__name__}: {e}"}, 400)

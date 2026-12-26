@@ -57,11 +57,11 @@ import concurrent.futures
 import hashlib
 import json
 import os
-import random
 import re
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -89,8 +89,8 @@ except ImportError:  # older PyMuPDF releases only expose the "fitz" name
 DEFAULT_LEVEL = "IGCSE"
 
 # Bumped whenever the script changes, so an old copy is obvious at a glance.
-VERSION = "5.9"
-VERSION_DATE = "13 December 2026"
+VERSION = "6.12"
+VERSION_DATE = "25 December 2026"
 
 SUBJECTS = {
     "0625": "Physics",
@@ -106,6 +106,48 @@ SUBJECTS = {
     "0471": "Travel and Tourism",
     "0450": "Business Studies",
 }
+
+# ---------------------------------------------------------------- syllabus
+# The year each subject's syllabus last moved in a way that changes questions:
+# a new paper structure, different marks or durations, or topics added and
+# removed.  A paper from an earlier year still cuts and prints, but its
+# questions may not belong to the syllabus in force now, so the window says so
+# once instead of refusing the paper.
+SYLLABUS_CHANGE = {
+    "0625": (2023, "2023 syllabus: topic structure rewritten, space physics added"),
+    "0610": (2023, "2023 syllabus: topic structure rewritten"),
+    "0620": (2023, "2023 syllabus: topic structure rewritten"),
+    "0417": (2023, "2023 syllabus: marks and duration cut, Papers 2 and 3 renamed"),
+    "0471": (2024, "2024 syllabus: coursework removed, content restructured"),
+    "0510": (2024, "2024 syllabus: tiering removed, Listening all multiple choice"),
+    "0450": (2023, "2023 revision; the code becomes 0264 from March 2027"),
+    "0455": (2023, "2023 revision; a larger change follows in 2027"),
+    "0452": (2023, "2023 revision; a larger change follows in 2027"),
+    "0478": (2023, "2023 revision; Python only from 2026"),
+    "0500": (2024, "2024 syllabus: Paper 1 restructured"),
+    "0580": (2025, "2025 syllabus: a non-calculator paper in each tier"),
+    "0680": (2025, "2025 syllabus: papers renamed, content restructured"),
+}
+
+
+def syllabus_note(subject, years):
+    """
+    (changed_year, note, oldest_chosen) when chosen years predate the change.
+
+    None when the subject has no table entry, or every chosen year is on the
+    syllabus in force now.  The window only warns: the paper is still cut.
+    """
+    entry = SYLLABUS_CHANGE.get(subject)
+    if not entry:
+        return None
+    try:
+        old = [int(y) for y in years if int(y) < entry[0]]
+    except (TypeError, ValueError):
+        return None
+    if not old:
+        return None
+    return (entry[0], entry[1], min(old))
+
 
 # session code -> (letter used in the file name, folder suffix, label)
 SESSIONS = {
@@ -355,6 +397,18 @@ COLOURS = {
     "prompt": "33",      # yellow     - the line waiting for his answer
 }
 
+# The subject list is the one place that gets a colour per line, so it can be
+# scanned rather than read: bright, bold, and all of them legible on black.
+# Seven is enough to keep neighbours apart; a longer list cycles rather than
+# inventing shades that turn muddy on a console.
+SUBJECT_COLOURS = ("1;93",    # bright yellow
+                   "1;92",    # bright green
+                   "1;96",    # bright cyan
+                   "1;95",    # bright magenta
+                   "1;97",    # bright white
+                   "1;94",    # bright blue
+                   "1;91")    # bright red
+
 _COLOUR = None
 TRAIL = ""               # "where you are" line, printed above each menu
 
@@ -395,12 +449,21 @@ def use_colour():
     return _COLOUR
 
 
-def paint(text, style):
-    """`text` in one of COLOURS, or exactly as it is when colour is off."""
-    code = COLOURS.get(style)
+def paint_code(text, code):
+    """`text` in a raw ANSI colour code, or exactly as it is when colour is off."""
     if not code or not use_colour():
         return text
     return "\033[%sm%s\033[0m" % (code, text)
+
+
+def paint(text, style):
+    """`text` in one of COLOURS, or exactly as it is when colour is off."""
+    return paint_code(text, COLOURS.get(style))
+
+
+def subject_colour(index):
+    """The colour for the index-th subject, cycling when there are more."""
+    return SUBJECT_COLOURS[index % len(SUBJECT_COLOURS)]
 
 
 def set_trail(text):
@@ -530,12 +593,14 @@ PROBE_WORKERS = 12
 PROBE_TIMEOUT = 30
 
 
-def probe(url):
+def probe(url, headers=None):
     """'yes' if the file is there, 'no' if it is not, 'err' if we cannot tell."""
-    request = urllib.request.Request(url, method="HEAD", headers={
+    sent = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) cambridge-question-pack/2.0",
         "Accept": "application/pdf,*/*",
-    })
+    }
+    sent.update(headers or {})
+    request = urllib.request.Request(url, method="HEAD", headers=sent)
     try:
         with urllib.request.urlopen(request, timeout=PROBE_TIMEOUT) as response:
             content_type = (response.headers.get("Content-Type") or "").lower()
@@ -895,7 +960,8 @@ class Availability:
             for source in sources:
                 url = source.url(subject, paper, session, year, "qp")
                 if url:
-                    futures[pool.submit(probe, url)] = key
+                    futures[pool.submit(probe, url,
+                                        source.headers(subject))] = key
         hits = set()
         for future in concurrent.futures.as_completed(futures):
             state = future.result()
@@ -950,7 +1016,7 @@ class Availability:
         # a year with nothing at all is not.
         if found:
             missing = [combo for combo in missing if combo[0] in found]
-        for paper in SENTINELS[1:5]:
+        for paper in SENTINELS[1:8]:
             if not missing:
                 break
             missing = ask(missing, paper, DISCOVERY_ORDER)
@@ -1096,6 +1162,51 @@ def read_paper(subject, paper, session, year, cache, availability, debug=False,
                 starts=starts, available=[s["q"] for s in starts],
                 title=paper_title(doc), parts=find_parts(doc, starts))
     info["subs"] = find_subparts(doc, starts, info["parts"])
+    # Cambridge removes a picture from some published papers for copyright and
+    # leaves a box in its place.  A part holding one of those cannot be
+    # answered, so that part is not offered - the rest of the question still is.
+    # When the box sits in the shared stem instead, the whole question goes,
+    # because every part depends on the stem.
+    blocked = []
+    blocked_q = []
+    for start in starts:
+        q = start["q"]
+        letters = [item[0] for item in info["parts"].get(q) or []]
+        bad = []
+        for letter in letters:
+            segments = trim_end_matter(
+                doc, segments_for_item(doc, starts, info["parts"], q, letter,
+                                       info["subs"]))
+            if segments and has_removed_figure(doc, segments):
+                bad.append(letter)
+        whole = trim_end_matter(
+            doc, segments_for_item(doc, starts, info["parts"], q, None,
+                                   info["subs"]))
+        whole_bad = bool(whole) and has_removed_figure(doc, whole)
+        if bad and len(bad) < len(letters):
+            blocked.extend((q, letter) for letter in bad)
+        elif whole_bad:
+            blocked_q.append(q)
+            blocked.append((q, None))
+    if blocked:
+        info["blocked"] = blocked
+        info["blocked_q"] = blocked_q
+        for q, part in blocked:
+            if part is None:
+                info["available"] = [x for x in info["available"] if x != q]
+                info["parts"].pop(q, None)
+                info["subs"].pop(q, None)
+        part_only = {}
+        for q, part in blocked:
+            if part is not None:
+                part_only.setdefault(q, set()).add(part)
+        for q, letters in part_only.items():
+            info["parts"][q] = [it for it in info["parts"].get(q, [])
+                                if it[0] not in letters]
+            for letter in letters:
+                (info["subs"].get(q) or {}).pop(letter, None)
+        # a question with a part left out cannot be taken whole any more
+        info["no_whole"] = sorted(part_only)
     if debug and starts:
         print("   questions found: %s" % info["available"])
     return info
@@ -1126,10 +1237,8 @@ def pick_subject(prefill, remembered, cache=None, can_finish=True):
     set_trail("")
     if prefill.get("subject") in SUBJECTS:
         return prefill["subject"]
-    options = [(code, subject_label(code)) for code in sorted(SUBJECTS)]
-    options.append((RANDOM_KEY,
-                    "Create a random question exam - questions from several "
-                    "papers over the last %d years" % EXAM_YEARS))
+    options = [(code, paint_code(subject_label(code), subject_colour(index)))
+               for index, code in enumerate(sorted(SUBJECTS))]
     count, size = cache_usage(cache) if cache else (0, 0)
     if count:
         options.append((CACHE_KEY,
@@ -1283,6 +1392,16 @@ def pick_questions(info, already, prefill_questions=None):
     line = count_line(info)
     if line:
         print("  " + line)
+    if info.get("blocked"):
+        named = []
+        whole = set(info.get("blocked_q") or [])
+        for q, part in info["blocked"]:
+            item = (q, None) if q in whole else (q, part)
+            if item not in named:
+                named.append(item)
+        print(paint("  Not offered: %s - Cambridge removed an image from %s."
+                    % (format_selection(named),
+                       "it" if len(named) == 1 else "them"), "warn"))
     parts = info.get("parts_ok") or {}
     subs = info.get("subs_ok") or {}
     if parts:
@@ -1354,11 +1473,32 @@ def pick_questions(info, already, prefill_questions=None):
         not_there = [item for item in chosen
                      if item not in available_items(info, parts)]
         if not_there:
-            print("  Not in this paper: %s" % format_selection(not_there))
+            whole_gone = [q for q, part in not_there
+                          if part is None and q in set(info.get("no_whole") or [])]
+            if whole_gone:
+                for q in whole_gone:
+                    letters = [it[0] for it in (parts.get(q) or [])]
+                    print("  Question %d has a part Cambridge removed an image from, "
+                          "so pick its parts instead: %s"
+                          % (q, ", ".join("%d%s" % (q, letter) for letter in letters)))
+                not_there = [item for item in not_there if item[0] not in whole_gone]
+            if not_there:
+                print("  Not in this paper: %s" % format_selection(not_there))
             continue
         # a part already covers its sub-parts: keep the part, say so, and
         # never cut the same lines twice
-        whole_parts = {(q, split_part(part)[0]) for q, part in chosen if part}
+        # only a part chosen whole covers its sub-parts; a sub-part chosen on
+        # its own is not covered by itself
+        # a whole question already covers all of its parts, and "all" lists
+        # both, so keep the whole question and drop the parts it covers
+        whole_questions = {q for q, part in chosen if not part}
+        inside_q = [item for item in chosen if item[1] and item[0] in whole_questions]
+        if inside_q:
+            print("  Already inside the whole question: %s"
+                  % format_selection(inside_q))
+            chosen = [item for item in chosen if item not in inside_q]
+        whole_parts = {(q, split_part(part)[0]) for q, part in chosen
+                       if part and not split_part(part)[1]}
         covered = [item for item in chosen
                    if item[1] and split_part(item[1])[1]
                    and (item[0], split_part(item[1])[0]) in whole_parts]
@@ -1374,223 +1514,6 @@ def pick_questions(info, already, prefill_questions=None):
             print("  Nothing new to add.")
             continue
         return chosen
-
-
-RANDOM_KEY = "__random__"
-EXAM_YEARS = 5
-
-
-def exam_window():
-    """The exam years this can draw on: this one and the four before it."""
-    year = datetime.now().year
-    return [year - n for n in range(EXAM_YEARS)]
-
-
-def paper_number(code):
-    """'21' -> '2': the paper number, whatever the variant."""
-    return (code or "")[:1]
-
-
-def exam_pool(avail, subject, number):
-    """
-    The papers to draw from: for each year, every variant of that paper in
-    the first session of that year that has it.
-
-    One session per year keeps the download to about three papers a year, and
-    still gives different variants of the same paper inside a year, which is
-    what he asked for.
-    """
-    pool = []
-    for year in sorted(exam_window()):
-        for session in ("M/J", "O/N", "F/M"):
-            codes = [c for c in avail.papers(subject, year, session)
-                     if paper_number(c) == number]
-            if codes:
-                pool.extend((year, session, code) for code in sorted(codes))
-                break
-    return pool
-
-
-def spread_numbers(count, highest):
-    """`count` numbers out of 1..highest, spread as evenly as possible."""
-    if count >= highest:
-        return list(range(1, highest + 1))
-    if count == 1:
-        return [1]
-    picks = sorted({int(round(i * (highest - 1) / float(count - 1)))
-                    for i in range(count)})
-    if len(picks) != count:                  # rounding collided: fill in order
-        picks = sorted(set(picks) | set(range(count)))
-        picks = picks[:count]
-    return [p + 1 for p in picks]
-
-
-def share_out(count, groups):
-    """
-    How many go to each group: as even as possible, the remainder spread one
-    at a time over the first groups rather than dumped on one.
-    """
-    share = {key: 0 for key in groups}
-    for index in range(count):
-        share[groups[index % len(groups)]] += 1
-    return share
-
-
-def random_exam(avail, cache, prefill):
-    """
-    Assemble one exam out of questions from several real papers.
-
-    Even by year first, then by variant inside the year, no question number
-    twice, and the whole thing renumbered 1..N.  Returns (specs, analyses)
-    ready for build(), or None if he backs out.
-    """
-    subject = pick_subject(prefill, None)
-    if subject == CACHE_KEY:
-        manage_cache(cache)
-        return None
-
-    numbers = []
-    for year in sorted(exam_window()):
-        for session in ("M/J", "O/N", "F/M"):
-            for code in avail.papers(subject, year, session):
-                if paper_number(code) not in numbers:
-                    numbers.append(paper_number(code))
-    if not numbers:
-        print()
-        print("  No papers for %s in the last %d years."
-              % (subject_label(subject), EXAM_YEARS))
-        raise Back()
-    number = choose("%s - which paper" % subject_label(subject),
-                    [(n, "Paper %s" % n) for n in sorted(numbers)], prompt="Paper")
-
-    pool = exam_pool(avail, subject, number)
-    if not pool:
-        print()
-        print("  No Paper %s in the last %d years." % (number, EXAM_YEARS))
-        raise Back()
-    years = sorted({item[0] for item in pool})
-    print()
-    print("  %d paper%s over %d year%s (%d-%d):"
-          % (len(pool), plural(len(pool)), len(years), plural(len(years)),
-             years[0], years[-1]))
-    for year, session, code in pool:
-        print("    %s/%s  %s %d" % (subject, code, SESSIONS[session][2], year))
-
-    read = {}
-    counts = {}
-    print()
-    print("  Reading them to see how many questions each has ...")
-    for year, session, code in pool:
-        try:
-            info = read_paper(subject, code, session, year, cache, avail,
-                              progress=False)
-        except (PaperUnavailable, SystemExit) as exc:
-            print("    %s/%s %s %d - skipped (%s)"
-                  % (subject, code, SESSIONS[session][2], year,
-                     str(exc).splitlines()[0]))
-            continue
-        read[(subject, year, session, code)] = info
-        counts[(year, session, code)] = len(info["available"])
-    pool = [item for item in pool if (item[0], item[1], item[2]) in counts]
-    if not pool:
-        print("  None of those papers could be read.")
-        raise Back()
-    years = sorted({item[0] for item in pool})
-    highest = max(counts.values())
-    newest = max(read.values(), key=lambda info: (info["year"], info["session"]))
-    whole = len(newest["available"])
-
-    print()
-    print("  The newest paper in the window (%s/%s %s %d) has %d question%s."
-          % (subject, newest["paper"], SESSIONS[newest["session"]][2],
-             newest["year"], whole, plural(whole)))
-    print("  Up to %d different question numbers can be used." % highest)
-    while True:
-        try:
-            raw = input(paint("  Number of questions [1-%d]: " % highest,
-                              "prompt")).strip()
-        except EOFError:
-            raise Quit()
-        if not raw:
-            count = whole
-            break
-        if raw.lower() in ("b", "back"):
-            raise Back()
-        if raw.lower() in ("q", "quit"):
-            raise Quit()
-        if raw.isdigit() and 1 <= int(raw) <= highest:
-            count = int(raw)
-            break
-        print("  Type a number from 1 to %d." % highest)
-
-    picked = spread_numbers(count, highest)
-    by_year = {}
-    for item in pool:
-        by_year.setdefault(item[0], []).append(item)
-    # which years take part: all of them when there are enough questions,
-    # otherwise a spread across the window rather than the oldest ones
-    if count >= len(years):
-        active = list(years)
-    else:
-        active = [years[n - 1] for n in spread_numbers(count, len(years))]
-    share = share_out(len(picked), active)
-
-    # every question number once, given to the year that still owes the most,
-    # and inside a year to the variant that still owes the most
-    assigned = []
-    taken = {year: 0 for year in years}
-    active = [y for y in active if y in by_year]
-    for question in picked:
-        choices = [y for y in active if taken[y] < share.get(y, 0)]
-        if not choices:
-            choices = [y for y in active if taken[y] < len(by_year[y]) * highest]
-        year = min(choices, key=lambda y: (taken[y] / float(share[y] or 1), y))
-        papers = by_year[year]
-        fits = [p for p in papers if counts[(p[0], p[1], p[2])] >= question]
-        if not fits:
-            fits = [p for p in papers if counts[(p[0], p[1], p[2])] >= 1]
-        if not fits:
-            continue
-        position = years.index(year)
-        paper = min(fits, key=lambda p: (
-            sum(1 for a in assigned if a[1] == p),
-            (fits.index(p) - position) % len(fits)))
-        assigned.append((question, paper))
-        taken[year] += 1
-    assigned.sort()
-
-    specs = []
-    where = {}
-    print()
-    print("  The exam:")
-    for index, (question, (year, session, code)) in enumerate(assigned, 1):
-        tag = paper_tag(subject, code, session, year)
-        if tag not in where:
-            where[tag] = dict(subject=subject, paper=code, session=session,
-                              year=year, questions=[], renumber={}, order={},
-                              labels={})
-            specs.append(where[tag])
-        spec = where[tag]
-        spec["questions"].append((question, None))
-        spec["renumber"][question] = index
-        spec["order"][(question, None)] = index
-        spec["labels"][(question, None)] = "Question %d" % index
-        print("    %2d. %s/%s  %s %d  -  question %d"
-              % (index, subject, code, SESSIONS[session][2], year, question))
-
-    per_year = {}
-    for question, (year, session, code) in assigned:
-        per_year[year] = per_year.get(year, 0) + 1
-    print("  Per year: %s"
-          % ", ".join("%d: %d" % (y, per_year[y]) for y in sorted(per_year)))
-    if len(assigned) < count:
-        print("  ! Only %d of %d could be found: the papers do not hold enough "
-              "different question numbers." % (len(assigned), count))
-
-    specs.sort(key=lambda s: min(s["order"].values()))
-    for spec in specs:
-        spec["questions"].sort(key=lambda item: spec["order"][item])
-    return specs, prepared_papers(read)
 
 
 def after_menu(remaining):
@@ -1616,8 +1539,10 @@ def available_items(info, parts):
     """Everything this paper can offer: whole questions, and the parts of those that split."""
     items = []
     subs = info.get("subs_ok") or {}
+    no_whole = set(info.get("no_whole") or [])
     for q in info["available"]:
-        items.append((q, None))
+        if q not in no_whole:
+            items.append((q, None))
         for item in parts.get(q) or []:
             items.append((q, item[0]))
             for sub in (subs.get(q) or {}).get(item[0]) or []:
@@ -1691,14 +1616,6 @@ def wizard(outdir, prefill, debug=False, cache=None):
             break
         if subject == CACHE_KEY:
             manage_cache(cache)
-            continue
-        if subject == RANDOM_KEY:
-            try:
-                made = random_exam(avail, cache, prefill)
-            except Back:
-                continue
-            if made:
-                return made
             continue
         prefill.pop("subject", None)     # each answer from the command line
                                          # is used once, so Back shows the menu
@@ -1839,9 +1756,10 @@ def file_name(subject, paper, session, year, kind):
 # file that is not the paper it claims to be.
 # --------------------------------------------------------------------------
 class Source:
-    def __init__(self, name, build):
+    def __init__(self, name, build, referer=None):
         self.name = name
         self.build = build
+        self.referer = referer
 
     def url(self, subject, paper, session, year, kind):
         try:
@@ -1849,13 +1767,19 @@ class Source:
         except (KeyError, IndexError, ValueError, TypeError):
             return None
 
+    def headers(self, subject):
+        """
+        Extra request headers this site insists on, or None.
 
-def _pastpapers_co(subject, paper, session, year, kind):
-    sess_letter, folder_suffix, _label = SESSIONS[session]
-    subject_dir, level = subject_folder(subject)
-    folder = "%s/%s-%s" % (subject_dir, year, folder_suffix)
-    return ("https://pastpapers.co/caie/%s/%s/%s_%s%02d_%s_%s.pdf"
-            % (level, folder, subject, sess_letter, year % 100, kind, paper))
+        pastopic's file host answers 403 with a bot-check page unless the
+        request looks like it came from the site itself.
+        """
+        if not self.referer:
+            return None
+        try:
+            return {"Referer": self.referer % subject}
+        except (TypeError, ValueError):
+            return {"Referer": self.referer}
 
 
 def _papacambridge(subject, paper, session, year, kind):
@@ -1879,6 +1803,83 @@ def _smartexamresources(subject, paper, session, year, kind):
             % (subject, SESSIONS[session][0], year % 100, kind, paper))
 
 
+PASTOPIC_SESSIONS = {"F/M": "m", "M/J": "s", "O/N": "w"}
+
+
+def _pastopic(subject, paper, session, year, kind):
+    """
+    pastopic keeps the files on its own host, named subject_session_kind_paper.
+
+    The session is one letter: m February/March, s May/June, w October/November.
+    """
+    return ("https://files.pastopic.com/cambridge/%s/%s_%s%02d_%s_%s.pdf"
+            % (subject, subject, PASTOPIC_SESSIONS[session], year % 100,
+               kind, paper))
+
+
+# XtremePapers keeps the same Cambridge files on its own host, one folder per
+# subject named "Physics (0625)" and one flat file per paper, so a link needs
+# no year folder and answers a HEAD at once.
+XTREME_FOLDERS = {
+    "0625": "Physics (0625)",
+    "0610": "Biology (0610)",
+    "0620": "Chemistry (0620)",
+    "0580": "Mathematics (0580)",
+    "0455": "Economics (0455)",
+    "0452": "Accounting (0452)",
+    "0450": "Business Studies (0450)",
+    "0478": "Computer Science (0478)",
+    "0680": "Environmental Management (0680)",
+    "0417": "Information and Communication Technology (0417)",
+    "0471": "Travel & Tourism (0471)",
+    "0500": "English - First Language (0500)",
+    "0510": "English as a Second Language (Speaking endorsement) (0510)",
+}
+
+
+def _xtreme(subject, paper, session, year, kind):
+    folder = XTREME_FOLDERS[subject]
+    return ("https://papers.xtremepape.rs/CAIE/IGCSE/%s/%s_%s%02d_%s_%s.pdf"
+            % (urllib.parse.quote(folder), subject, SESSIONS[session][0],
+               year % 100, kind, paper))
+
+
+# igexams files sit in a year folder and a session folder with an underscore:
+# o_level_igcse/Physics/2011/2011 May_June/0625_s11_qp_11.pdf
+IGEXAMS_FOLDERS = {
+    "0625": "Physics",
+    "0610": "Biology",
+    "0620": "Chemistry",
+    "0455": "Economics",
+    "0452": "Accounting",
+    "0417": "Information_Communication_Technology",
+    "0450": "Business_Studies",
+    "0471": "Travel_and_Tourism",
+    "0510": "English_Second_Language",
+}
+IGEXAMS_SESSIONS = {"M/J": "May_June", "O/N": "Oct_Nov", "F/M": "Feb_March"}
+
+
+def _igexams(subject, paper, session, year, kind):
+    folder = IGEXAMS_FOLDERS[subject]
+    return ("https://igexams.com/wp-content/uploads/o_level_igcse/%s/%d/%d%%20%s/"
+            "%s_%s%02d_%s_%s.pdf"
+            % (folder, year, year, IGEXAMS_SESSIONS[session], subject,
+               SESSIONS[session][0], year % 100, kind, paper))
+
+
+
+# Backup sources kept from the CIE PACK web version. They sit behind the
+# engine's own sources and every file they serve passes the same cover,
+# identity and page-count checks before it is used.
+def _pastpapers_co(subject, paper, session, year, kind):
+    sess_letter, folder_suffix, _label = SESSIONS[session]
+    subject_dir, level = subject_folder(subject)
+    folder = "%s/%s-%s" % (subject_dir, year, folder_suffix)
+    return ("https://pastpapers.co/caie/%s/%s/%s_%s%02d_%s_%s.pdf"
+            % (level, folder, subject, sess_letter, year % 100, kind, paper))
+
+
 def _dynamicpapers(subject, paper, session, year, kind):
     return ("https://dynamicpapers.com/wp-content/uploads/2015/09/"
             "%s_%s%02d_%s_%s.pdf?dl=1"
@@ -1891,25 +1892,38 @@ def _sparkl(subject, paper, session, year, kind):
             % (subject, SESSIONS[session][0], year % 100, kind, paper))
 
 
-PAPACAMBRIDGE = Source("papacambridge", _papacambridge)
-DYNAMICPAPERS = Source("dynamicpapers", _dynamicpapers)
-SPARKL = Source("sparkl", _sparkl)
 PASTPAPERS_CO = Source("pastpapers.co", _pastpapers_co)
+SPARKL = Source("sparkl", _sparkl)
+DYNAMICPAPERS = Source("dynamicpapers", _dynamicpapers)
+
+PAPACAMBRIDGE = Source("papacambridge", _papacambridge)
 CAIEFINDER = Source("caiefinder", _caiefinder)
+XTREME = Source("xtremepape.rs", _xtreme)
+IGEXAMS = Source("igexams", _igexams)
 SMARTEXAMRESOURCES = Source("smartexamresources", _smartexamresources)
+PASTOPIC = Source("pastopic", _pastopic, referer="https://pastopic.com/cambridge/%s/papers")
 
 # The order files are taken in: the sites that serve Cambridge's own PDFs
 # first.  papacambridge stamps a watermark across some of its copies, so it
 # only answers when the clean ones do not have the paper.  Every file is
 # checked the same way whichever site it came from.
-SOURCES = [PASTPAPERS_CO, CAIEFINDER, SPARKL, PAPACAMBRIDGE, DYNAMICPAPERS, SMARTEXAMRESOURCES]
+SOURCES = [CAIEFINDER, PAPACAMBRIDGE, XTREME, IGEXAMS, PASTOPIC,
+           SMARTEXAMRESOURCES, PASTPAPERS_CO, SPARKL, DYNAMICPAPERS]
 
 # For "what exists", the widest archive answers first so that one question per
 # year and session settles most of it.
-DISCOVERY_ORDER = [PAPACAMBRIDGE, CAIEFINDER, PASTPAPERS_CO, SPARKL, DYNAMICPAPERS, SMARTEXAMRESOURCES]
+DISCOVERY_ORDER = [PAPACAMBRIDGE, CAIEFINDER, XTREME, IGEXAMS, PASTOPIC,
+                  SMARTEXAMRESOURCES, PASTPAPERS_CO, SPARKL, DYNAMICPAPERS]
 
 SESSION_WORDS = {"M/J": "May/June", "O/N": "October/November",
                  "F/M": "February/March"}
+# A cover may name only one of the two months.  Every 2021 February/March
+# mark scheme says "March 2021" on its cover, while its question paper says
+# "February/March 2021", so the full phrase alone would throw the mark scheme
+# away as the wrong paper.
+SESSION_WORDS_ALT = {"M/J": ("May/June", "June"),
+                     "O/N": ("October/November", "November"),
+                     "F/M": ("February/March", "March")}
 KIND_WORDS = {"qp": "question paper", "ms": "mark scheme"}
 
 
@@ -1939,13 +1953,15 @@ def remove_file(path):
         pass
 
 
-def download_file(url, dest, progress=False):
+def download_file(url, dest, progress=False, headers=None):
     """Fetch url into dest. Raises FetchError with a short reason."""
-    request = urllib.request.Request(url, headers={
+    sent = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                       "cambridge-question-pack/3.0",
         "Accept": "application/pdf,*/*",
-    })
+    }
+    sent.update(headers or {})
+    request = urllib.request.Request(url, headers=sent)
     try:
         with urllib.request.urlopen(request, timeout=120) as response:
             content_type = (response.headers.get("Content-Type") or "").lower()
@@ -2028,9 +2044,15 @@ def check_pdf(path, subject, paper, session, year, kind):
     if str(year) not in cover:
         return "its cover does not say %d" % year, None
     words = SESSION_WORDS[session]
-    if words.lower() not in cover.lower():
+    if not any(w.lower() in cover.lower() for w in SESSION_WORDS_ALT[session]):
         return "its cover does not say %s" % words, None
-    if not re.search(r"Paper %s\b" % paper[0], cover):
+    # The cover may print "Paper 1", "Paper 11" (the whole component code, as
+    # Accounting did until 2012) or, for Travel & Tourism, "Core Module" and
+    # "Extended Module" instead of a paper number at all.
+    named = (re.search(r"Paper\s*%s(?![0-9])" % re.escape(str(paper)), cover)
+             or re.search(r"Paper\s*%s(?![0-9])" % paper[0], cover)
+             or re.search(r"(Core|Extended)\s+(Module|Paper)", cover, re.I))
+    if not named:
         return "its cover does not say Paper %s" % paper[0], None
     # The cover states how long the paper is: "has 16 pages", or "consists of
     # 14 printed pages and 2 blank pages".  A file with fewer pages than that
@@ -2056,7 +2078,7 @@ def check_pdf(path, subject, paper, session, year, kind):
 # then redact the footer text that is left over.  Everything else is kept, and
 # a page that loses its real content is put back as it came.
 FAINT_ALPHA = 0.1                 # ExtGState /ca below this is a ghost overlay
-WATERMARK_WORDS = ("papacambridge", "dynamicpapers", "downloaded from",
+WATERMARK_WORDS = ("papacambridge", "downloaded from",
                    "re-uploading", "re-hosting", "mirroring this file",
                    "unauthorised and traceable", "licensed for hosting",
                    "trace id: pc-")
@@ -2362,7 +2384,7 @@ def fetch_file(kind, subject, paper, session, year, cache, availability,
             continue
         part = dest.with_name(name + ".part")
         try:
-            download_file(url, part, progress)
+            download_file(url, part, progress, source.headers(subject))
         except FetchError as exc:
             reasons.append("%s: %s" % (source.name, exc))
             remove_file(part)
@@ -2396,7 +2418,8 @@ def junk_rects(page):
     sizes = sorted(span["size"] for span in spans if span["size"] > 3)
     typical = sizes[len(sizes) // 4] if sizes else 11.0
     # Old papers may store the whole body at half scale; then 5pt is body
-    # text, not invisible junk.
+    # text, not invisible junk. (Fix kept from the CIE PACK web version;
+    # Biology 2011 papers read as zero questions without it.)
     limit = 6.0 if typical >= 9.5 else typical * 0.8
     return [pymupdf.Rect(span["bbox"]) for span in spans
             if span["size"] < limit]
@@ -2474,8 +2497,7 @@ def digit_candidates(doc):
                    for o in words):
                 continue
             size = sizes.get((round(w[0], 1), round(w[1], 1)))
-            # Some old papers store body text at half scale (5.4pt spans on
-            # an A4 page), so judge against this page's own body size.
+            # Half-scale old papers: judge against this page's body size.
             body = sorted(v for v in sizes.values() if v > 3)
             typical = body[len(body) // 4] if body else 11.0
             if size is not None and size < min(9.5, typical * 0.85):
@@ -2754,6 +2776,200 @@ def footer_box(page):
     return pymupdf.Rect(box.x0 - 1, box.y0 - 1, box.x1 + 1, box.y1 + 1)
 
 
+def is_band_word(text):
+    """Is this word one that names the paper, the sitting or the copyright?"""
+    text = (text or "").strip()
+    if not text:
+        return False
+    return (text.startswith("\u00a9") or looks_like_code(text)
+            or bool(re.fullmatch(r"\*?\d{8,}\*?", text)))
+
+
+def footer_band_rects(page):
+    """Everything the paper prints in its bottom band: the copyright line,
+    the barcode digits and the paper code.  None of it belongs in a pack."""
+    rects = []
+    floor = page.rect.height * 0.78
+    for word in page.get_text("words"):
+        text = word[4].strip()
+        if not text or word[1] < floor:
+            continue
+        if is_band_word(text):
+            rects.append(pymupdf.Rect(word[:4]))
+    return rects
+
+
+def footer_band_top(page):
+    """The y where the bottom band begins, or None when the page has none."""
+    rects = footer_band_rects(page)
+    if not rects:
+        return None
+    return min(rect.y0 for rect in rects) - 2.0
+
+
+ROMAN_LABELS = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x")
+
+
+def pack_labels(specs):
+    """
+    The pack's own numbering, in the order the paper prints the questions.
+
+    A whole question or a section (a, b, c ...) starts a new number.  A branch
+    (i, ii, iii ...) belongs to the section it was cut from: inside the same
+    original question it keeps that section's letter, and a branch taken from
+    another question hangs under the last section this paper printed, its roman
+    carrying on from there.  Nothing is carried over from the source paper.
+    """
+    out = {}
+    number = 0
+    group = None            # the original question this paper is inside
+    letters = {}            # its part letters, as printed here
+    romans = {}             # new letter -> {source roman: new roman}
+    last_letter = None      # the section a branch from elsewhere hangs under
+
+    def fresh(key):
+        """A new number, with nothing carried over from the one before it."""
+        nonlocal number, group, letters, romans, last_letter
+        number += 1
+        group = key
+        letters, romans = {}, {}
+        last_letter = None
+
+    for spec in specs:
+        paper = (spec.get("subject"), spec.get("paper"),
+                 spec.get("session"), spec.get("year"))
+        for item in spec.get("questions") or []:
+            q, part = item
+            key = (paper, q)
+            slot = (id(spec), q, part)
+            if part is None:
+                fresh(key)
+                out[slot] = str(number)
+                continue
+            letter, roman = split_part(part)
+            if roman is None:
+                # a section: its own question, and it is (a) of it
+                fresh(key)
+                letters[letter] = "a"
+                romans["a"] = {}
+                last_letter = "a"
+                out[slot] = "%d(a)" % number
+                continue
+            if key != group and last_letter is None:
+                # a branch with nothing to hang under starts its own question
+                fresh(key)
+                letters[letter] = "a"
+                romans["a"] = {}
+                last_letter = "a"
+                new_letter = "a"
+            elif key != group:
+                # from another question: under the last section printed
+                new_letter = last_letter
+            else:
+                if letter not in letters:
+                    letters[letter] = chr(ord("a") + len(letters))
+                    romans[letters[letter]] = {}
+                new_letter = letters[letter]
+                last_letter = new_letter
+            seen = romans.setdefault(new_letter, {})
+            if roman not in seen:
+                seen[roman] = (ROMAN_LABELS[len(seen)]
+                               if len(seen) < len(ROMAN_LABELS) else roman)
+            out[slot] = "%d(%s)(%s)" % (number, new_letter, seen[roman])
+    return out
+
+
+LABEL_TOKEN = re.compile(r"^(?:\d{1,2}|\([a-z]\)|\([ivx]+\))$")
+
+
+def draw_item_label(block, label, mode="branch"):
+    """Write the pack's number at the head of one cropped question.
+
+    A part cut on its own carries no number at all, and a whole question still
+    carries the paper's old one, so the old marks are cleared first:
+
+    * whole   - only the number is replaced, in the place the number was, so
+                the paper's own "(a)" stays where it is;
+    * section - the number and the section letter go, the branches under it
+                keep their own (i), (ii) ... ;
+    * branch  - the old number, letter and branch number all go, and the pack's
+                label takes their place in the margin.
+    """
+    if not label or block is None or len(block) == 0:
+        return False
+    page = block[0]
+    words = [w for w in page.get_text("words") if w[4].strip()]
+    if not words:
+        return False
+    top = min(w[1] for w in words)
+    line = sorted((w for w in words if abs(w[1] - top) < 3.5), key=lambda w: w[0])
+    if mode == "whole":
+        number_word = next((w for w in line
+                            if re.fullmatch(r"\d{1,2}", w[4].strip())), None)
+        if number_word is not None:
+            size = max(6.5, min(10.5, (number_word[3] - number_word[1]) * 0.95))
+            page.draw_rect(pymupdf.Rect(number_word[0] - 2.0, number_word[1] - 2.0,
+                                        number_word[2] + 2.0, number_word[3] + 2.0),
+                           color=None, fill=(1, 1, 1), overlay=True)
+            page.insert_text((number_word[0], number_word[3] - 2.5), label,
+                             fontname="hebo", fontsize=size, color=(0, 0, 0))
+            return True
+    start = None
+    for word in line:
+        token = word[4].strip()
+        if (mode == "section" and re.fullmatch(r"\([ivx]+\)", token)
+                and word[0] < 120):
+            start = word          # the first branch keeps its own (i)
+            break
+        if LABEL_TOKEN.match(token) and word[0] < 120:
+            continue
+        start = word
+        break
+    if start is None:
+        return False
+    text_x = start[0]
+    baseline = start[3] - 2.5
+    size = max(6.5, min(10.0, (start[3] - start[1]) * 0.95))
+    page.draw_rect(pymupdf.Rect(0, top - 2.0, text_x - 3.0, start[3] + 2.0),
+                   color=None, fill=(1, 1, 1), overlay=True)
+    width = pymupdf.get_text_length(label, fontname="hebo", fontsize=size)
+    room = text_x - 12.0
+    while width > room and size > 6.0:
+        size -= 0.5
+        width = pymupdf.get_text_length(label, fontname="hebo", fontsize=size)
+    page.insert_text((max(1.5, text_x - 9.0 - width), baseline), label,
+                     fontname="hebo", fontsize=size, color=(0, 0, 0))
+    return True
+
+
+def redraw_ms_label(block, old, new):
+    """Put the pack's number on the mark-scheme rows that carried the old one.
+
+    A block cut for a section holds a row per branch - "3(a)(i)", "3(a)(ii)" -
+    so the old number is a prefix to replace, not a whole word: the row keeps
+    its own branch number and takes the section the pack gave it.
+    """
+    if not old or not new or old == new or block is None or len(block) == 0:
+        return False
+    changed = False
+    for page in block:
+        for word in page.get_text("words"):
+            text = word[4].strip()
+            if word[0] > 70 or not text.startswith(old):
+                continue
+            rest = text[len(old):]
+            if rest and not rest.startswith("("):
+                continue
+            page.draw_rect(pymupdf.Rect(word[0] - 1.0, word[1] - 1.5,
+                                        word[2] + 1.0, word[3] + 1.5),
+                           color=None, fill=(1, 1, 1), overlay=True)
+            page.insert_text((word[0], word[3] - 2.0), new + rest, fontname="helv",
+                             fontsize=max(6.5, (word[3] - word[1]) * 0.95),
+                             color=(0, 0, 0))
+            changed = True
+    return changed
+
+
 def page_number_style(page):
     """
     The paper's own page number in the header: (centre x, baseline, size, colour).
@@ -2866,11 +3082,7 @@ def segments_between(doc, start, nxt):
                          last_content_y(doc[pno], top) + 12)
             segments.append((pno, top, bottom))
     elif nxt["page"] == p0:
-        # Trim the blank tail below the last printed content (MCQ options,
-        # diagram or writing lines) so short questions pack onto one page
-        # instead of carrying a large empty area to the next question.
-        bottom = min(nxt["y"] - GAP, last_content_y(doc[p0], top0) + 12)
-        segments.append((p0, top0, max(bottom, top0 + 12)))
+        segments.append((p0, top0, nxt["y"] - GAP))
     else:
         segments.append((p0, top0, min(content_bottom(doc[p0]), last_content_y(doc[p0], top0) + 12)))
         for p in range(p0 + 1, nxt["page"]):
@@ -2882,9 +3094,7 @@ def segments_between(doc, start, nxt):
         # lead-in and belongs at the top of the next question instead
         top_of_next = content_top(doc[nxt["page"]])
         if nxt["y"] - GAP - top_of_next > MIN_TAIL:
-            bottom = min(nxt["y"] - GAP,
-                         last_content_y(doc[nxt["page"]], top_of_next) + 12)
-            segments.append((nxt["page"], top_of_next, bottom))
+            segments.append((nxt["page"], top_of_next, nxt["y"] - GAP))
     # drop slivers that carry nothing
     return [s for s in segments if s[2] - s[1] > 12]
 
@@ -3109,52 +3319,92 @@ def bottom_marks(page, clip):
     return out
 
 
-def question_number_rect(doc, starts, q):
-    """Page and rect of the printed question number, so it can be replaced."""
-    start = next((s for s in starts if s["q"] == q), None)
-    if start is None:
+def clip_content_extent(page, clip, furniture):
+    """
+    (top, bottom) of what is really drawn inside this clip.
+
+    Page furniture - the paper code, the edge banner, the corner marks - is
+    ignored, so a crop can be pulled in to the question itself instead of
+    keeping whatever blank space the paper left below it.
+    """
+    def usable(rect):
+        if rect.y1 < clip.y0 + 0.5 or rect.y0 > clip.y1 - 0.5:
+            return False
+        for piece in furniture:
+            if rect.intersects(piece):
+                return False
+        return True
+
+    spans = []
+    for word in page.get_text("words"):
+        rect = pymupdf.Rect(word[:4])
+        if usable(rect):
+            spans.append((rect.y0, rect.y1))
+    for drawing in page.get_drawings():
+        rect = drawing["rect"]
+        if usable(rect):
+            spans.append((rect.y0, rect.y1))
+    for info in page.get_images(full=True):
+        try:
+            rect = page.get_image_bbox(info)
+        except Exception:
+            continue
+        if usable(rect):
+            spans.append((rect.y0, rect.y1))
+    if not spans:
         return None
-    for word in doc[start["page"]].get_text("words"):
-        if (word[4].strip() == str(q) and abs(word[1] - start["y"]) < 3
-                and abs(word[0] - start["x"]) < 3):
-            return start["page"], pymupdf.Rect(word[:4])
-    return None
+    return min(a for a, b in spans), max(b for a, b in spans)
 
 
-def ms_label_rect(doc, row):
-    """Page and rect of a mark-scheme row's printed label."""
-    for word in doc[row["page"]].get_text("words"):
-        if word[4].strip() == row.get("label") and abs(word[1] - row["y"]) < 3:
-            return row["page"], pymupdf.Rect(word[:4])
-    return None
+STRONG_END_MATTER = re.compile(
+    r"the periodic table of elements|data sheet|blank page", re.I)
+WEAK_END_MATTER = re.compile(
+    r"permission to reproduce items|additional page", re.I)
 
 
-def relabel(page, rect, text, offset_x, offset_y, align="right"):
+def page_is_end_matter(page):
     """
-    Put a new number where the printed one was.
+    Is this page the paper's closing matter rather than a question?
 
-    The old digits are painted out and the new ones drawn right-aligned to
-    where they ended, so the text that follows on the same line stays put.
+    The last question's crop runs to the end of the paper, which can drag in a
+    blank page, the copyright notice and a periodic table.  A table or a data
+    sheet is closing matter wherever it sits; the copyright notice only counts
+    when there is nothing above it, so a last page that still carries answer
+    lines is kept.
     """
-    box = pymupdf.Rect(rect.x0 - offset_x - 1, rect.y0 - offset_y - 1,
-                       rect.x1 - offset_x + 1, rect.y1 - offset_y + 1)
-    box &= page.rect
-    if box.width <= 0 or box.height <= 0:
-        return
-    page.draw_rect(box, color=None, fill=(1, 1, 1), overlay=True)
-    size = max(5.0, (rect.height) * 0.95)
-    while size > 5.0:
-        width = pymupdf.get_text_length(text, fontname="hebo", fontsize=size)
-        if width <= box.width + 2:
+    text = " ".join(page.get_text().split())
+    if STRONG_END_MATTER.search(text):
+        return True
+    marker_y = None
+    for block in page.get_text("dict")["blocks"]:
+        for line in block.get("lines", []):
+            line_text = "".join(span["text"] for span in line["spans"])
+            if WEAK_END_MATTER.search(line_text):
+                marker_y = line["bbox"][1]
+                break
+        if marker_y is not None:
             break
-        size -= 0.5
-    width = pymupdf.get_text_length(text, fontname="hebo", fontsize=size)
-    x = box.x0 if align == "left" else box.x1 - width
-    page.insert_text((x, box.y1 - size * 0.22), text,
-                     fontname="hebo", fontsize=size, color=(0, 0, 0))
+    if marker_y is None:
+        return False
+    above = page.get_textbox(pymupdf.Rect(0, 0, page.rect.width, marker_y - 2)) or ""
+    above = " ".join(above.split())
+    above = re.sub(r"^\d{1,3}\s*", "", above)
+    above = re.sub(r"©\s*UCLES\s*\d{4}", "", above)
+    above = re.sub(r"\b\d{4}/\d{2}\b", "", above)
+    above = re.sub(r"\b\d{2}_\d{4}_\d{2}_\d{4}_[\d.]+\b", "", above)
+    above = " ".join(above.split())
+    return len(above) < 40
 
 
-def crop_question(doc, segments, bounds, relabel_to=None):
+def trim_end_matter(doc, segments):
+    """Drop trailing closing pages from a question's segments."""
+    out = list(segments)
+    while len(out) > 1 and page_is_end_matter(doc[out[-1][0]]):
+        out.pop()
+    return out
+
+
+def crop_question(doc, segments, bounds):
     """A small PDF holding just this question's pages."""
     out = pymupdf.open()
     for (pno, ya, yb) in segments:
@@ -3163,9 +3413,28 @@ def crop_question(doc, segments, bounds, relabel_to=None):
         x0 = max(0.0, min(left, page.rect.width - 1))
         x1 = min(page.rect.width, max(right, x0 + 10))
         clip = pymupdf.Rect(x0, ya, x1, yb)
+        band = footer_band_top(page)
+        if band is not None and clip.y1 > band:
+            # the bottom band names the paper and the sitting: stop above it,
+            # but a line that straddles the cut ("Turn over" sits on the same
+            # baseline) is kept whole rather than sliced in half
+            bottom = band
+            for word in page.get_text("words"):
+                if (word[1] < band - 1.0 and word[3] > band
+                        and not is_band_word(word[4])):
+                    bottom = max(bottom, word[3] + 1.5)
+            clip.y1 = max(clip.y0 + 8.0, min(clip.y1, bottom))
+        furniture = (margin_strips(page) + code_words(page) + banner_bands(page)
+                     + footer_band_rects(page))
+        extent = clip_content_extent(page, clip, furniture)
+        if extent:
+            top = max(clip.y0, extent[0] - CROP_PAD)
+            bottom = min(clip.y1, extent[1] + CROP_PAD)
+            if bottom - top >= 8.0:
+                clip = pymupdf.Rect(clip.x0, top, clip.x1, bottom)
         new_page = out.new_page(width=clip.width, height=clip.height)
         new_page.show_pdf_page(new_page.rect, doc, pno, clip=clip)
-        for strip in margin_strips(page) + code_words(page) + banner_bands(page):
+        for strip in furniture:
             if strip.width <= 0 or strip.height <= 0:
                 # a bare line has no area, and an empty rect never intersects
                 strip = pymupdf.Rect(strip.x0 - 1.5, strip.y0 - 1.5,
@@ -3177,11 +3446,6 @@ def crop_question(doc, segments, bounds, relabel_to=None):
             cover &= new_page.rect
             if cover.width > 0 and cover.height > 0:
                 new_page.draw_rect(cover, color=None, fill=(1, 1, 1), overlay=True)
-        for change in relabel_to or []:
-            if change[0] != pno:
-                continue
-            relabel(new_page, change[1], change[2], clip.x0, clip.y0,
-                    align=change[3] if len(change) > 3 else "right")
     return out
 
 
@@ -3236,6 +3500,22 @@ def ms_rows(doc, left):
             rows.append(dict(page=pno, y=w[1], q=int(m.group(1)), label=text))
     rows.sort(key=lambda r: (r["page"], r["y"]))
     return rows
+
+
+# Cambridge removes some pictures from published papers for copyright and
+# prints a box in their place.  A question with one of those cannot be answered,
+# so the pack leaves the whole numbered question out and says so.
+REMOVED_NOTICE = re.compile(r"content\s+removed\s+due\s+to\s+copyright", re.I)
+
+
+def has_removed_figure(doc, segments):
+    """True when Cambridge's 'content removed' box falls inside this question."""
+    for pno, top, bottom in segments:
+        page = doc[pno]
+        text = page.get_textbox(pymupdf.Rect(0, top, page.rect.width, bottom)) or ""
+        if REMOVED_NOTICE.search(text):
+            return True
+    return False
 
 
 def ms_block_segments(doc, rows, q_first, q_last):
@@ -3367,7 +3647,10 @@ A4_HEIGHT = 841.89
 PAGE_MARGIN_X = 22.0
 PAGE_MARGIN_TOP = 58.0      # clear of the header page number (bottom 51.4)
 PAGE_MARGIN_BOTTOM = 20.0
+COPYRIGHT_LINE = "Questions \u00a9 UCLES - reproduced for classroom use."
 BETWEEN_QUESTIONS = 16.0        # one blank line between two questions
+CROP_PAD = 3.0                  # breathing room kept around a trimmed crop
+MCQ_GAP = 9.0                   # between two multiple-choice questions
 BOTTOM_KEEP = 85.0              # ~3 cm kept clear at the foot of a page
 
 
@@ -3388,6 +3671,7 @@ class A4Pages:
         # per page already laid out, so the page numbers can match the paper.
         self.style = None
         self.styles = []
+        self.gap = BETWEEN_QUESTIONS
 
     def drawn(self, block, index):
         """How big a cropped page will be once it is fitted to this page."""
@@ -3443,26 +3727,26 @@ class A4Pages:
         rect = pymupdf.Rect(PAGE_MARGIN_X, self.y,
                             PAGE_MARGIN_X + draw_width, self.y + draw_height)
         self.page.show_pdf_page(rect, block, index)
-        self.y += draw_height + BETWEEN_QUESTIONS
+        self.y += draw_height + self.gap
         return self.page.number + 1
 
-    def add_question(self, block, top_gap=None):
-        """
-        Place a whole question, keeping its pieces together.
 
-        If the complete question (stem, diagram/graph and options) fits in
-        the space left while keeping ~3 cm clear at the foot of the page,
-        it stays on this page. Otherwise the whole question moves to the
-        next page, so a diagram is never split from its options. A question
-        taller than one page is placed piece by piece as before.
+    def add_question(self, block, top_gap=None):
+        """Place a whole question, keeping its pieces together.
+
+        If the complete question (stem, diagram and options) fits in the
+        space left while keeping ~3 cm clear at the foot of the page, it
+        stays here; otherwise the whole question moves to the next page.
+        A question taller than one page is placed piece by piece.
         """
         heights = [self.drawn(block, i)[1] for i in range(len(block))]
-        total = sum(heights) + BETWEEN_QUESTIONS * max(0, len(heights) - 1)
+        total = sum(heights) + self.gap * max(0, len(heights) - 1)
         limit = A4_HEIGHT - PAGE_MARGIN_BOTTOM
         if (self.page is not None and self.y > PAGE_MARGIN_TOP
                 and total <= self.height
                 and self.y + total + BOTTOM_KEEP > limit):
             self.new_page()
+            top_gap = None
         first = None
         for index in range(len(block)):
             placed = self.add(block, index, top_gap if index == 0 else None)
@@ -3671,7 +3955,7 @@ def bullet_text(text):
     return text.strip().lstrip("\u25cf\u2022").strip()
 
 
-def question_marks(block):
+def question_marks(block, part=False):
     """
     The marks a cropped question carries, and how they were read.
 
@@ -3684,7 +3968,10 @@ def question_marks(block):
     """
     text = "\n".join(page.get_text() for page in block)
     totals = TOTAL_MARK.findall(text)
-    if totals:
+    # A part cut on its own can still carry the question's closing "[Total: 25]"
+    # if that line sits at the end of the part; it belongs to the whole question,
+    # not to this part, so a part selection never uses it.
+    if totals and not part:
         return int(totals[-1]), "total"
     brackets = [int(value) for value in BRACKET_MARK.findall(text)]
     if brackets:
@@ -3779,6 +4066,37 @@ def cover_page(out, source=None, facts=None):
     src = src_doc[pno]
     page.show_pdf_page(page.rect, src_doc, pno)
 
+    # The cover is the paper's own, so it names the paper, the subject and the
+    # printer.  A pack mixes papers: none of that is true of it.  The barcode,
+    # the margin barcode and those lines go, and one line for the whole pack
+    # takes their place at the foot of the cover.
+    page.draw_rect(pymupdf.Rect(0, 0, page.rect.width * 0.46,
+                                page.rect.height * 0.105),
+                   color=None, fill=(1, 1, 1), overlay=True)
+    page.draw_rect(pymupdf.Rect(0, page.rect.height * 0.15, 52,
+                                page.rect.height * 0.70),
+                   color=None, fill=(1, 1, 1), overlay=True)
+    subject_names = {name.upper() for name in SUBJECTS.values()}
+    for block in src.get_text("dict")["blocks"]:
+        if block.get("type") != 0:
+            continue
+        for line in block.get("lines", []):
+            text = "".join(span["text"] for span in line["spans"]).strip()
+            low = text.lower()
+            if not text:
+                continue
+            if not (text.upper() in subject_names or low.startswith("paper ")
+                    or "pb/sw" in low or is_band_word(text.split()[0])
+                    or re.fullmatch(r"(?:19|20)\d{2}", text)
+                    or re.fullmatch(r"\d{4}/\d{1,2}", text)):
+                continue
+            box = pymupdf.Rect(line["bbox"])
+            page.draw_rect(pymupdf.Rect(box.x0 - 2, box.y0 - 2,
+                                        box.x1 + 2, box.y1 + 2),
+                           color=None, fill=(1, 1, 1), overlay=True)
+    page.insert_text((PAGE_MARGIN_X, A4_HEIGHT - 40.0), COPYRIGHT_LINE,
+                     fontname="helv", fontsize=8, color=(0.35, 0.35, 0.35))
+
     # Some sites print their own name or address in the bottom margin, below
     # anything the paper itself prints.  The paper's own lowest line is the
     # copyright at about 788, so the band below that is cleared.
@@ -3865,6 +4183,8 @@ def cover_page(out, source=None, facts=None):
 def plain_cover(page):
     """The cover used when no source page could be read: heading and lines only."""
     left = PAGE_MARGIN_X
+    page.insert_text((left, A4_HEIGHT - 40.0), COPYRIGHT_LINE,
+                     fontname="helv", fontsize=8, color=(0.35, 0.35, 0.35))
     page.insert_text((left, 150.0), "Cambridge IGCSE", fontname="hebo",
                      fontsize=19, color=(0, 0, 0))
     page.insert_text((left, 172.0), "Selected questions", fontname="helv",
@@ -4136,8 +4456,12 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
             spec["ms_source"] = got["source"]
             spec["ms_url"] = got["url"]
         except PaperUnavailable as exc:
-            print("   ! " + exc.report().replace("\n", "\n   ! "))
-            print("   ! The questions PDF for %s is built without a mark scheme." % code)
+            spec["ms_problem"] = "no mark scheme on any site"
+            print(paint("   ! No mark scheme for %s." % code, "error"))
+            for line in exc.report().split("\n"):
+                print(paint("   !   " + line, "error"))
+            print(paint("   !   The questions PDF is written without one; "
+                        "the pack will not be complete.", "warn"))
             spec["ms_path"] = None
 
         if prepared:
@@ -4198,30 +4522,29 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
             SUBJECTS[subject], subject,
             " - " + spec["title"] if spec["title"] else "",
             label, year)
-        if spec.get("renumber"):
-            # a random exam does not say which sitting each question came from
-            spec["subtitle"] = "Cambridge IGCSE %s (%s)%s" % (
-                SUBJECTS[subject], subject,
-                " - " + spec["title"] if spec["title"] else "")
         spec["short"] = (spec["title"] or "")[:60]
 
         q_bounds = horizontal_bounds(qp_doc)
         parts = find_parts(qp_doc, starts)
         subs = find_subparts(qp_doc, starts, parts)
         blocks = {}
-        for item in spec["questions"]:
+        chosen = list(spec["questions"])
+        dropped = []
+        kept = []
+        for item in chosen:
             q, part = item
-            segments = segments_for_item(qp_doc, starts, parts, q, part, subs)
+            segments = trim_end_matter(
+                qp_doc, segments_for_item(qp_doc, starts, parts, q, part, subs))
             if not segments:
                 sys.exit("%s in %s came out empty - stopping rather than writing a blank page."
                          % (selection_label(q, part), code))
-            relabel_to = []
-            new_number = (spec.get("renumber") or {}).get(q)
-            if new_number and new_number != q:
-                found = question_number_rect(qp_doc, starts, q)
-                if found:
-                    relabel_to.append((found[0], found[1], str(new_number), "right"))
-            blocks[item] = crop_question(qp_doc, segments, q_bounds, relabel_to)
+            if has_removed_figure(qp_doc, segments):
+                # Cambridge removed a picture from this part, so it cannot be
+                # answered: leave that part out and keep the rest
+                dropped.append(item)
+                continue
+            kept.append(item)
+            blocks[item] = crop_question(qp_doc, segments, q_bounds)
             spec.setdefault("q_ends", {})[item] = segments[-1][0]
             first = segments[0]
             spec.setdefault("q_tops", {})[item] = (
@@ -4229,6 +4552,16 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
             if debug:
                 print("   %-8s pages %s" % (selection_label(q, part),
                                             [(p + 1, round(a), round(b)) for p, a, b in segments]))
+        if dropped:
+            spec["dropped"] = dropped
+            spec["questions"] = kept
+            for item in dropped:
+                print(paint("   ! %s of %s has an image Cambridge removed, so it is "
+                            "left out." % (selection_label(*item), code), "warn"))
+            if not kept:
+                sys.exit("Every question you chose in %s has an image that Cambridge "
+                         "removed for copyright reasons.\nThere is nothing left to "
+                         "print.\nNothing was written." % code)
         spec["q_blocks"] = blocks
         spec["qp_doc"] = qp_doc
 
@@ -4243,15 +4576,19 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
         if debug:
             print("   mark-scheme rows: %s" % [(r["page"] + 1, r["q"], round(r["y"])) for r in rows][:40])
         if not rows:
-            print("   ! The mark scheme has no readable question table - the mark-scheme PDF will be skipped.")
+            spec["ms_problem"] = "the mark scheme has no readable question table"
+            print(paint("   ! The mark scheme for %s has no readable question "
+                        "table." % code, "error"))
             spec["ms_blocks"] = None
             continue
         ms_available = sorted({r["q"] for r in rows})
         ms_missing = [selection_label(q, part) for q, part in spec["questions"]
                       if q not in ms_available]
         if ms_missing:
-            print("   ! The mark scheme has no entry for %s - the mark-scheme PDF will be skipped."
-                  % ", ".join(ms_missing))
+            spec["ms_problem"] = ("the mark scheme has no entry for %s"
+                                  % ", ".join(ms_missing))
+            print(paint("   ! The mark scheme for %s has no entry for %s."
+                        % (code, ", ".join(ms_missing)), "error"))
             spec["ms_blocks"] = None
             continue
         # one row per question and a long table means a multiple-choice scheme:
@@ -4273,7 +4610,7 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
             groups.append((("Q%d" % run[0], "Q%d" % run[-1]), (run[0], None), (run[-1], None)))
         else:
             for item in spec["questions"]:
-                label = (spec.get("labels") or {}).get(item) or selection_label(*item)
+                label = selection_label(*item)
                 groups.append(((label,), item, item))
         m_bounds = horizontal_bounds(ms_doc)
         ms_blocks = []
@@ -4285,31 +4622,64 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
                 span = ms_row_range(rows, first[0], first[1])
                 segments = ms_segments_for_rows(ms_doc, rows, span[0], span[1]) if span else None
             if not segments:
-                print("   ! Could not cut the mark scheme for %s - the mark-scheme PDF will be skipped."
-                      % labels[0])
+                spec["ms_problem"] = ("the mark scheme could not be cut for %s"
+                                      % labels[0])
+                print(paint("   ! Could not cut the mark scheme for %s in %s."
+                            % (labels[0], code), "error"))
                 ms_blocks = None
                 break
-            ms_relabel = []
-            new_number = (spec.get("renumber") or {}).get(first[0])
-            if new_number and new_number != first[0] and span:
-                for index in range(span[0], span[1] + 1):
-                    row = rows[index]
-                    old_label = row.get("label") or ""
-                    if not old_label.startswith(str(first[0])):
-                        continue
-                    found = ms_label_rect(ms_doc, row)
-                    if not found:
-                        continue
-                    new_label = str(new_number) + old_label[len(str(first[0])):]
-                    ms_relabel.append((found[0], found[1], new_label, "left"))
             ms_blocks.append((labels[0] if len(labels) == 1 else "%s-%s" % labels,
                               first, last,
-                              crop_question(ms_doc, segments, m_bounds, ms_relabel)))
+                              crop_question(ms_doc, segments, m_bounds)))
             if debug:
                 print("   MS %s pages %s" % (labels[0] if len(labels) == 1 else labels,
                                              [(p + 1, round(x), round(y)) for p, x, y in segments]))
         spec["ms_blocks"] = ms_blocks
         spec["ms_doc"] = ms_doc
+
+    # ------------------------------------------------------------------
+    # The pack's own numbering.  Every question is counted again in the order
+    # this paper prints it, each part lettered from (a) and each sub-part
+    # numbered from (i) - on the question, on the mark-scheme band, on the
+    # mark-scheme row and in the index, so the two halves always agree.
+    # ------------------------------------------------------------------
+    pack_numbers = pack_labels(specs)
+    for spec in specs:
+        for item in spec.get("questions") or []:
+            block = (spec.get("q_blocks") or {}).get(item)
+            label = pack_numbers.get((id(spec), item[0], item[1]))
+            if block is not None:
+                mode = ("whole" if item[1] is None
+                        else "section" if "(" not in item[1] else "branch")
+                draw_item_label(block, label, mode)
+        blocks = spec.get("ms_blocks")
+        if not blocks:
+            continue
+        fixed = []
+        for (label, first, last, block) in blocks:
+            new = pack_numbers.get((id(spec), first[0], first[1]))
+            if new is None:
+                fixed.append((label, first, last, block))
+                continue
+            if first != last:
+                tail = pack_numbers.get((id(spec), last[0], last[1]))
+                if tail and tail != new:
+                    new = "%s-%s" % (new, tail)
+            old = ms_prefix(*first) if first[1] is not None else str(first[0])
+            redraw_ms_label(block, old, new)
+            fixed.append(("Q" + new, first, last, block))
+        spec["ms_blocks"] = fixed
+
+    final_spec = None
+    final_item = None
+    for spec in reversed(specs):
+        ends = spec.get("q_ends") or {}
+        for item in reversed(spec["questions"]):
+            if item in ends:
+                final_spec, final_item = spec, item
+                break
+        if final_spec is not None:
+            break
 
     # ------------------------------------------------------------------
     # Questions PDF
@@ -4320,9 +4690,13 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
     for spec in specs:
         pages.style = (paper_number_style(spec.get("qp_doc")),
                        paper_turn_over_style(spec.get("qp_doc")))
+        # a multiple-choice paper is a stack of short questions: a tighter gap
+        # between them, and no reproduced top margin, packs far more to a page
+        short_questions = one_mark_each(spec.get("qp_doc"))
+        pages.gap = MCQ_GAP if short_questions else BETWEEN_QUESTIONS
         for q, part in spec["questions"]:
             block = spec["q_blocks"][(q, part)]
-            top_gap = (spec.get("q_tops") or {}).get((q, part))
+            top_gap = None if short_questions else (spec.get("q_tops") or {}).get((q, part))
             first_page = pages.add_question(block, top_gap)
             index_rows.append((spec["code"], selection_label(q, part),
                                first_page + 1, spec["short"]))
@@ -4346,10 +4720,8 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
             if box:
                 if pages.y > A4_HEIGHT - 70:      # no room: start a page
                     pages.new_page()
-                top = A4_HEIGHT - 34
-                rect = pymupdf.Rect(PAGE_MARGIN_X, top,
-                                    PAGE_MARGIN_X + box.width, top + box.height)
-                pages.page.show_pdf_page(rect, final_spec["qp_doc"], pno, clip=box)
+                # the pack says it once, on the cover; the last question's page
+                # carries no second copyright line
                 line = footer_line(source_page)
                 on_line = [w for w in source_page.get_text("words")
                            if line and line[0] <= w[1] <= line[1]]
@@ -4380,7 +4752,7 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
         for item in spec["questions"]:
             if item[0] not in picked:
                 picked.append(item[0])
-            value, how = question_marks(spec["q_blocks"][item])
+            value, how = question_marks(spec["q_blocks"][item], part=item[1] is not None)
             if value is None:
                 unknown.append(item)
             else:
@@ -4470,8 +4842,18 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
                 "ok"))
     if ms_pdf:
         print(paint("  Mark scheme   : %s  (%d pages)" % (ms_pdf, ms_pages), "ok"))
-    else:
+    missing_ms = [(spec["code"], spec.get("ms_problem"))
+                  for spec in specs if not spec.get("ms_blocks")]
+    if not ms_pdf and not missing_ms:
         print(paint("  Mark scheme   : not produced (see the warning above)", "warn"))
+    for code, why in missing_ms:
+        print(paint("  Mark scheme   : MISSING for %s - %s"
+                    % (code, why or "no mark scheme"), "error"))
+    if missing_ms:
+        print(paint("  %d of %d paper%s in this pack came out without a mark "
+                    "scheme. Check before handing it over."
+                    % (len(missing_ms), len(specs),
+                       "" if len(specs) == 1 else "s"), "warn"))
     print(paint("  Cover states  : %d question%s, %s  [%s]"
                 % (cover_facts["questions"],
                    "" if cover_facts["questions"] == 1 else "s",
@@ -4490,6 +4872,13 @@ def build(specs, outdir, debug=False, analyses=None, availability=None,
                  format_selection(spec["questions"]), spec.get("qp_source") or "cache"))
         for note in spec.get("notes") or []:
             print(paint("      note: %s" % note, "warn"))
+        if spec.get("dropped"):
+            print(paint("      left out      : %s - Cambridge removed an image from %s"
+                        % (format_selection(spec["dropped"]),
+                           "it, so that part is not in the pack"
+                           if len(spec["dropped"]) == 1
+                           else "them, so those parts are not in the pack"),
+                        "warn"))
         footer = spec.get("footer_note")
         if footer:
             page_no, kept, codes = footer

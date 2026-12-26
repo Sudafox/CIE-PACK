@@ -38,6 +38,15 @@ curl -fsSL sudafox.github.io/cie.sh | bash
 
 ---
 
+## ✨ الجديد · What's new
+
+- **المحرك v6.12** (25 ديسمبر 2026) — نفس محرك IGPack الحالي، مع مصادر احتياطية إضافية.
+- ملحوظة منهج مختصرة للأوراق قبل تغيير المنهج، وبطاقة رمادية للدورة التي تبيّن أنها غير متاحة.
+- أسماء المواد و«ورقة» بالعربية، وصياغة فصحى مبسطة، وشريط مسار قابل للضغط.
+- **Engine v6.12** (25 December 2026), short pre-syllabus note, grey unavailable session, Arabic subject/paper names.
+
+---
+
 ## 🧭 طريقة العمل · How it works
 
 <p align="center">
